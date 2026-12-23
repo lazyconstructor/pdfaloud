@@ -37,9 +37,9 @@ Tools: TypeScript, Vite, PDF.js and kokoro-js. The result is a folder of static 
 | Page numbers, repeated headers and footers | Skipped |
 | Footnotes, tables, figure contents, reference lists | Skipped |
 | Figure and table captions | Read after the paragraph they interrupt |
-| Citation markers such as [12] | Skipped |
+| Citations such as [12] and (Smith, 2010) | Skipped |
 
-These are starting rules. The reviewed reading texts from milestone 1 settle them.
+Skipping citations and footnotes is decided. The other rules are starting points, and the reviewed reading texts from milestone 1 settle them.
 
 ## Milestones
 

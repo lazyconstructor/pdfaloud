@@ -49,7 +49,7 @@ Lower is better everywhere.
 
 ## What to keep in mind
 
-- **The rules affect the junk score.** Citations such as (Smith, 2010) and footnotes count as junk because the drafts leave them out. If you want them read, the `footnotes` score drops a lot.
+- **The rules affect the junk score.** Citations such as (Smith, 2010) and footnotes count as junk, because pdfaloud will skip both.
 - **The order score depends on where the drafts put captions.** The PDFs do not say where a caption belongs.
 - **These PDFs store their columns in a sensible order.** Older PDFs and some made by other programs do not, so this set does not show how bad column order can get. Milestone 2 should add one.
 - **Short headings that move** (under 5 words) count as missing and junk, not as wrong order. On page 5 of `textbook`, PDF.js puts the box title "Finding a middle ground" at the end of the page.
