@@ -1,0 +1,32 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+
+# Voice models and generated audio
+models/
+*.onnx
+*.safetensors
+*.wav
+*.mp3
+*.ogg
+
+# PDFs are ignored by default so private files are not uploaded.
+# Shareable test files go in tests/fixtures/.
+*.pdf
+!tests/fixtures/**/*.pdf
+
+# Logs, editors and operating systems
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
