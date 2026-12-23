@@ -21,7 +21,7 @@ These are from a cloud computer (4 cores, Intel Xeon 2.10 GHz) in headless Chrom
 | Test | Speed compared with real time | Notes |
 | --- | ---: | --- |
 | WASM, opened as a file | 0.33× | 171.5 s for 56.2 s of audio, 1 processor thread |
-| WASM, from a server that allows more threads | about 0.44× | First 8 of 10 sentences, 2 processor threads |
+| WASM, from a server that allows more threads | about 0.43× | First 8 of 10 sentences, 2 processor threads |
 | WebGPU | Not measured | This computer has no graphics chip |
 
 At 0.33×, one minute of speech takes three minutes to create.
