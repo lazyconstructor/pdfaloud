@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pdfaloud speed test</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Voice speed test</h1>
+      <p>
+        This creates 10 sentences of speech on your laptop and compares the time taken with the length of the audio.
+        A speed of 2× means one minute of speech takes 30 seconds to create. Below 1×, playback would have to pause.
+      </p>
+      <p>
+        The voice model is downloaded from Hugging Face: about 326 MB for WebGPU and 92 MB for WASM. Nothing is uploaded.
+        Plug in your laptop and close other heavy programs for a fair result.
+      </p>
+      <div class="actions">
+        <button id="run-webgpu">Test WebGPU (graphics chip)</button>
+        <button id="run-wasm">Test WASM (processor)</button>
+      </div>
+      <p id="status" role="status">Ready.</p>
+      <progress id="progress" max="1" value="0" hidden></progress>
+      <div id="results"></div>
+      <section id="report-section" hidden>
+        <h2>Share your result</h2>
+        <p>Copy this text and send it back.</p>
+        <textarea id="report" readonly rows="9" aria-label="Result text"></textarea>
+        <button id="copy">Copy</button>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
