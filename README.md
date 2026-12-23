@@ -41,6 +41,19 @@ pdfaloud is designed to run entirely in your browser. Your PDF should never leav
 3. Build the player
 4. Release v0.1 with a public demo
 
+## Development
+
+You need Node 22.18 or later.
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install the packages |
+| `npm test` | Test the scoring script |
+| `npm run score` | Score plain PDF.js extraction on the test documents |
+| `npm run build` | Build the [voice speed test](docs/speed-test.md) as a single HTML file |
+
+See [PLAN.md](PLAN.md) for the plan, [the baseline scores](docs/baseline.md) and [the test documents](tests/fixtures/README.md).
+
 ## Contributing
 
 Examples of PDFs that sound bad when read aloud are the most useful contribution right now. See [CONTRIBUTING.md](CONTRIBUTING.md).
