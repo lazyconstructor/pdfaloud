@@ -2,7 +2,7 @@
 
 This is what a listener would hear if pdfaloud read PDF.js output with no cleaning. The cleaner in milestone 2 has to beat it.
 
-**The numbers are provisional.** The reading texts they are measured against are drafts that nobody has reviewed yet. Measured on 2026-12-23 with pdfjs-dist 6.5.438, on 15 pages from 5 documents. Run `npm run score` to repeat it.
+**The numbers are provisional.** The reading texts they are measured against are partly drafts: a person has reviewed 5 of the 15, one from each document. Measured on 2026-12-23 with pdfjs-dist 6.5.438, on 15 pages from 5 documents. Run `npm run score` to repeat it.
 
 ## In simple language
 
@@ -45,7 +45,7 @@ Lower is better everywhere.
 | **two-columns, all** | 6.1% | 0.0% | 8.7% | 4 | 46 |
 | **Everything** | 16.5% | 0.1% | 2.6% | 10 | 120 |
 
-0 of 15 reading texts have been reviewed.
+5 of 15 reading texts have been reviewed.
 
 ## What to keep in mind
 
