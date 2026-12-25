@@ -127,6 +127,7 @@ test("finds citations", () => {
   assert.equal(skip("effort” (George et al., 2016, p. 1880). Scholars"), "effort”. Scholars");
   assert.equal(skip("games (von Neumann and Morgenstern, 1953; Leyton-Brown and Shoham, 2008) lead"), "games lead");
   assert.equal(skip("goals [(Russell and Norvig, 2010), p.4]. A"), "goals. A");
+  assert.equal(skip("try to be [(Shafer-Landau, 2013), p.xi]. Then"), "try to be. Then");
   assert.equal(skip("as Haraway (2015) calls it"), "as Haraway calls it");
 });
 

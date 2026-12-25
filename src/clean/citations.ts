@@ -32,7 +32,7 @@ function namesSources(text: string): boolean {
   for (const raw of text.split(/[\s,;:()[\]]+/)) {
     const word = raw.replace(/\.$/, "");
     if (word === "") continue;
-    const [, prefix, number] = /^(pp?)\.?(\d.*)$/.exec(word) ?? [];
+    const [, prefix, number] = /^(pp?|sect?|ch)\.?((?:\d|[ivxlc]+$).*)$/.exec(word) ?? [];
     if (prefix && number) continue;
     if (IS_YEAR.test(word)) {
       if (names === 0) return false;
