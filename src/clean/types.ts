@@ -1,0 +1,59 @@
+/** What a piece of text is. Nothing is deleted: the reading step decides which labels to read. */
+export type Label =
+  | "body"
+  | "heading"
+  | "caption"
+  | "citation"
+  | "footnote"
+  | "table"
+  | "figure"
+  | "equation"
+  | "link"
+  | "header"
+  | "pageNumber";
+
+/** One stretch of text as PDF.js returns it. Distances are in points from the top left of the page. */
+export interface PageItem {
+  text: string;
+  /** PDF.js reported a space between this and the text before it. */
+  spaceBefore: boolean;
+  x: number;
+  /** The line the letters stand on. */
+  y: number;
+  width: number;
+  size: number;
+  font: string;
+  rotated: boolean;
+}
+
+export interface PageContent {
+  number: number;
+  width: number;
+  height: number;
+  items: PageItem[];
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Text with one label on one page, and where it sits, so that it can be highlighted. */
+export interface Piece {
+  text: string;
+  label: Label;
+  page: number;
+  boxes: Box[];
+}
+
+/** A paragraph, heading, caption, table and so on. Its pieces are in reading order. */
+export interface Block {
+  label: Label;
+  pieces: Piece[];
+}
+
+export interface CleanDocument {
+  blocks: Block[];
+}
