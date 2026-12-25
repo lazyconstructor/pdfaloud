@@ -19,6 +19,9 @@ const SENTENCE = /\b(?:we|our|us|was|were|is|are|been|this|these|that|which|have
 /** "CC, JB and RJ contributed": end matter is full of initials too. */
 const END_MATTER = /\b(?:contribut|acknowledg|fund(?:ed|ing)\b|conceived|perform(?:ed|ing)|draft|support(?:ed)? by|grants?\b|disclaimer|publisher[’']s note|wrote\b|written by|author\(s\)|authors\b|competing|conflicts? of interest|declare|thank|approved|consent|manuscript|affiliation)/i;
 
+/** "Jane Smith, MD": thanks and affiliations give degrees, reference lists do not. */
+const DEGREES = /,\s(?:MD|PhD|MSc|MPH|RN|MSN|PharmD|DO|BSc|MBA|FRCP|PA-C)\b/;
+
 function countNames(text: string): number {
   const full = text.match(FULL_NAME)?.length ?? 0;
   // One pair of capitals can be anything, such as "New York,". Two or a year make it a list of names.
@@ -39,7 +42,7 @@ export function referenceScore(line: Line, style: Style): number {
   if (YEAR.test(text)) score += 0.8;
   if (NUMBERED.test(line.text)) score += 0.5;
   score -= Math.min(text.match(SENTENCE)?.length ?? 0, 3) * 0.8;
-  if (END_MATTER.test(text) && !VOLUME.test(text)) score -= 3;
+  if ((END_MATTER.test(text) || DEGREES.test(text)) && !VOLUME.test(text)) score -= 3;
   if (!isBodySize(line, style) && line.size < style.size) score += 0.3;
   return Math.max(-3, Math.min(4, score));
 }

@@ -31,8 +31,9 @@ export function labelHeaders(pages: PageContent[], linesByPage: Line[][], style:
   // Section names change from page to page, but stay at the height of the other headers.
   const isUsualHeight = (y: number) => heights.filter((height) => Math.abs(height - y) < 2).length >= Math.max(3, pages.length / 4);
 
-  // A column can start at the height of the header on another page.
-  const isText = (line: Line) => !repeats(line) && isBodySize(line, style) && line.font === style.font && isProse(line) && line.x1 - line.x0 > 15 * style.size;
+  // A column can start at the height of the header on another page. Go by size and not by
+  // font, because a file can hold several copies of the same font.
+  const isText = (line: Line) => !repeats(line) && isBodySize(line, style) && isProse(line) && line.x1 - line.x0 > 15 * style.size;
 
   // Work inwards from each edge and stop at the first text that is not a header. A repeated
   // heading such as "Learning objectives" below a section title is part of the text.

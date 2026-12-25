@@ -178,12 +178,12 @@ test("reads an appendix and end matter that follow the references", () => {
   const document = clean([
     page(1, prose("first", 100, 40)),
     page(2, [item("References", LEFT, 100, { font: "bold" }), ...list(115), item("A Extra Results", LEFT, 440, { font: "bold" }), ...prose("appendix", 455, 12)]),
-    page(3, [...prose("more", 100, 12), item("Author contributions", LEFT, 260, { font: "bold" }), item("JS, KB and ML conceived the study, and JS wrote the draft.", LEFT, 275, { size: 8.5 })]),
+    page(3, [...prose("more", 100, 12), item("We thank Karie Mantey, MD, Sarah Bauer, MD, and Ian Reineking, PharmD.", LEFT, 245, { size: 8.5 }), item("Author contributions", LEFT, 260, { font: "bold" }), item("JS, KB and ML conceived the study, and JS wrote the draft.", LEFT, 275, { size: 8.5 })]),
   ]);
   const text = readingText(document);
   assert.doesNotMatch(text, /References|Sleep Res/);
   assert.match(text, /A Extra Results\n\nappendix line 0 .*appendix line 11.*more line 11/s);
-  assert.match(text, /JS, KB and ML conceived/);
+  assert.match(text, /We thank Karie Mantey.*JS, KB and ML conceived/s);
 });
 
 test("a paragraph with many sources is not a reference list", () => {
@@ -275,7 +275,7 @@ test("skips references with full names, and keeps what stands above their headin
 test("text at the height of another page's header is still read", () => {
   // The header stands above the text on odd pages only. On even pages a column starts there.
   const pages = [1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
-    page(n, n % 2 ? [item("Journal of Tests", LEFT, 60), ...column(`odd${n}`, LEFT, 100, 20)] : column(`even${n}`, LEFT, 60, 20).map((line) => ({ ...line, text: `${line.text} ${"abcdefgh"[n]}` }))),
+    page(n, n % 2 ? [item("Journal of Tests", LEFT, 60), ...column(`odd${n}`, LEFT, 100, 20)] : column(`even${n}`, LEFT, 60, 20).map((line) => ({ ...line, font: "copy", text: `${line.text} ${"abcdefgh"[n]}` }))),
   );
   const text = readingText(clean(pages));
   assert.doesNotMatch(text, /Journal/);
