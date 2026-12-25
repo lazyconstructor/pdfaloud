@@ -4,7 +4,7 @@ These documents check whether the cleaner works on PDFs it was not built for.
 
 **Do not tune the cleaner on them.** Use [`tests/fixtures`](../fixtures/README.md) to find and fix mistakes. If a mistake here leads to a change in the cleaner, move that document to `fixtures` and add a new one here.
 
-They were chosen and drafted for milestone 2.1, and none was scored before the cleaner it was tested with was finished. `full-name-references` replaced `appendix-after-references`: the first test showed that the cleaner missed reference lists with full names, so that document moved to `fixtures`, the cleaner was fixed, and this one was added to test the fix.
+They were chosen and drafted for milestone 2.1 before they were scored. `full-name-references` replaced `appendix-after-references`: the first test showed that the cleaner missed reference lists with full names, so that document moved to `fixtures`, the cleaner was fixed, and this one was added to test the fix. The first test also showed lost lines, which were then fixed in other papers. See the [scores](../../docs/cleaner-scores.md).
 
 ## Sources and licences
 

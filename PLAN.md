@@ -42,7 +42,8 @@ Tools: TypeScript, Vite, PDF.js and kokoro-js. The result is a folder of static 
 | --- | --- |
 | Title, headings, body text, lists | Read |
 | Page numbers, repeated headers and footers | Skipped |
-| Footnotes, tables, figure contents, reference lists | Skipped |
+| Footnotes, margin notes, tables, figure contents, reference lists | Skipped |
+| Appendices, acknowledgements and other end matter | Read |
 | Equations on their own line, web addresses in brackets | Skipped |
 | Figure and table captions | Read after the paragraph they interrupt |
 | Citations such as [12] and (Smith, 2010) | Skipped |
@@ -80,11 +81,22 @@ Missing text counts as worse than leftover junk: a listener can ignore an extra 
 
 **Done when** it clearly beats the baseline on all three scores, on both sets of files.
 
-**Where it stands:** junk and wrong order are clearly better on both sets. Missing text is the same as the baseline, which already loses almost nothing. One new document, with notes and captions in the margin, is still read badly. See the [scores and worst mistakes](docs/cleaner-scores.md).
+**Where it stands:** junk and wrong order are clearly better on both sets. Missing text is not: plain PDF.js already loses almost nothing.
+
+### 2.1 Fix round (complete)
+
+- Reference lists are skipped, also without a heading. Appendices and end matter after them are read
+- Notes and captions in the margin, tables beside a narrow column, and brackets that mix sources with other words
+- A clear reason for PDFs whose text is missing, garbled or not in English. The player still has to show it
+- 4 new test PDFs, and the 3 from milestone 2 moved to the tuning set
+
+No test document loses more text than in milestone 2. Formulas stay a known limitation. See the [scores and remaining mistakes](docs/cleaner-scores.md).
+
+34 of the 39 reading texts still have to be reviewed by a person: 10 from milestone 1 and 24 added since.
 
 ### 3. Build the player
 
-Open a PDF, play, pause, change speed, highlight sentences and remember the place. Includes the speed check and the slow-laptop warning.
+Open a PDF, play, pause, change speed, highlight sentences and remember the place. Includes the speed check, the slow-laptop warning, and the message for PDFs that cannot be read.
 
 **Done when** a student can listen to a full chapter without gaps on an ordinary laptop.
 
@@ -94,7 +106,8 @@ Public demo, accessibility check, checks in several browsers, and instructions f
 
 ## Out of scope for the first version
 
-- Scanned PDFs, which would need text recognition
+- Scanned PDFs, which would need text recognition. The app says so when it finds one
+- Reading formulas aloud properly
 - Table summaries
 - Voice cloning
 - MP3 export
