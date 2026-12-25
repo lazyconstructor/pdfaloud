@@ -155,6 +155,7 @@ test("rejoins split words and keeps real hyphens", () => {
   assert.equal(keepsHyphen("the rich-", "club is", words), true);
   assert.equal(keepsHyphen("a time-", "varying signal", words), true);
   assert.equal(keepsHyphen("a consider-", "able part", words), false);
+  assert.equal(keepsHyphen("sequence or image-", "to-image tasks", words), true);
   assert.equal(keepsHyphen("the Inter-", "American bank", words), true);
 });
 
@@ -269,4 +270,14 @@ test("skips references with full names, and keeps what stands above their headin
   const text = readingText(document);
   assert.doesNotMatch(text, /Adler|Fine-grained|pages/);
   assert.match(text, /wish to thank Maria Rossi.*A Appendix.*appendix line 11/s);
+});
+
+test("text at the height of another page's header is still read", () => {
+  // The header stands above the text on odd pages only. On even pages a column starts there.
+  const pages = [1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
+    page(n, n % 2 ? [item("Journal of Tests", LEFT, 60), ...column(`odd${n}`, LEFT, 100, 20)] : column(`even${n}`, LEFT, 60, 20).map((line) => ({ ...line, text: `${line.text} ${"abcdefgh"[n]}` }))),
+  );
+  const text = readingText(clean(pages));
+  assert.doesNotMatch(text, /Journal/);
+  for (const n of [2, 4, 6, 8]) assert.match(text, new RegExp(`even${n} line 0`));
 });

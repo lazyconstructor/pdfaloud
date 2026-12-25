@@ -25,10 +25,12 @@ const ENDING = /^(a?tions?|[ai]bl[ey]|[ai]bility|ments?|ness|ing|ings|ingly|ed|e
 export function keepsHyphen(before: string, after: string, words: Words): boolean {
   const a = (/[\p{L}\p{M}\d]+(?=-$)/u.exec(before)?.[0] ?? "").toLowerCase();
   const b = (/^[\p{L}\p{M}\d]+/u.exec(after)?.[0] ?? "").toLowerCase();
-  if (!/^\p{Ll}/u.test(after)) return true;
   const joined = words.get(a + b) ?? 0;
   const hyphenated = words.get(`${a}-${b}`) ?? 0;
   if (joined || hyphenated) return hyphenated > joined;
+  if (!/^\p{Ll}/u.test(after)) return true;
+  // "image-" + "to-image": more hyphens follow.
+  if (/^\p{L}{1,4}-\p{L}/u.test(after)) return true;
   return a.length >= 4 && b.length >= 4 && words.has(a) && !ENDING.test(b);
 }
 

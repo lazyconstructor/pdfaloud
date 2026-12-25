@@ -15,7 +15,7 @@ const FLOW = new Set<Label | undefined>([undefined, "heading", "equation", "cita
 /** Turns the raw text of a PDF into labelled blocks in reading order. */
 export function clean(pages: PageContent[]): CleanDocument {
   const byPage = pages.map(buildLines);
-  labelHeaders(pages, byPage);
+  labelHeaders(pages, byPage, findStyle(byPage.flat()));
   const style = findStyle(byPage.flat().filter((line) => !line.label));
   labelMargins(byPage, style, isCaptionStart);
   const parts = pages.map((page, i) => labelTables(page, byPage[i]!, style));

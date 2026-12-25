@@ -96,7 +96,7 @@ export function labelReferences(lines: Line[], style: Style, isHeading: (line: L
 function label(lines: Line[], scores: number[], start: number, end: number, headings: boolean[]): void {
   // Nothing above the heading belongs to the list, unless it is a list of its own.
   const heading = headings.indexOf(true, start);
-  if (heading > start && heading <= end && scores.slice(start, heading).filter((score) => score >= 1.1).length < 8) start = heading;
+  if (heading > start && heading <= end && !isProven(lines, scores, start, heading - 1)) start = heading;
 
   let first = start;
   let last = end;
@@ -109,14 +109,7 @@ function label(lines: Line[], scores: number[], start: number, end: number, head
   const strong = scores.slice(first, last + 1).filter((score) => score >= 1.1).length;
   const known = headings[start] || headings[start - 1];
   if (strong < 2 || strong < 0.3 * (last - first + 1)) return;
-  if (!known) {
-    // Without a heading, lists of products or data sets look similar. Those have no authors and few years.
-    const part = lines.slice(first, last + 1);
-    // Narrow columns need more lines for the same text, so compare with a line of 50 letters.
-    const size = part.reduce((sum, line) => sum + line.text.length, 0) / 50;
-    const share = (test: (line: Line) => boolean) => part.filter(test).length / size;
-    if (strong < 8 || share((line) => YEAR.test(line.text)) < 0.05 || share((line) => countNames(line.text) > 0) < 0.12) return;
-  }
+  if (!known && !isProven(lines, scores, first, last)) return;
   // A thank-you note can stand between two columns of entries. It has the size of ordinary text.
   const sizes = lines.slice(first, last + 1).map((line) => line.size).sort((a, b) => a - b);
   const usual = sizes[sizes.length >> 1]!;
@@ -125,6 +118,19 @@ function label(lines: Line[], scores: number[], start: number, end: number, head
   }
   if (headings[start]) lines[start]!.label = "citation";
   else if (headings[start - 1]) lines[start - 1]!.label = "citation";
+}
+
+/**
+ * Without a heading, a list needs more proof. Lists of products or data sets look similar,
+ * but have no authors and few years.
+ */
+function isProven(lines: Line[], scores: number[], first: number, last: number): boolean {
+  const part = lines.slice(first, last + 1);
+  if (scores.slice(first, last + 1).filter((score) => score >= 1.1).length < 8) return false;
+  // Narrow columns need more lines for the same text, so compare with a line of 50 letters.
+  const size = part.reduce((sum, line) => sum + line.text.length, 0) / 50;
+  const share = (test: (line: Line) => boolean) => part.filter(test).length / size;
+  return share((line) => YEAR.test(line.text)) >= 0.05 && share((line) => countNames(line.text) > 0) >= 0.12;
 }
 
 const endsEntry = (line: Line) => /[.\d)\]]$/.test(line.text);
