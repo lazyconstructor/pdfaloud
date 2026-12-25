@@ -1,0 +1,21 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+includes: (1) Due to resource limit, we only pretrain GLM RoBERTa for 250,000 steps, which are half of RoBERTa and BART’s training steps, and close to T5 in number of trained tokens. (2) We use cosine decay instead of linear decay for learning rate scheduling (3) We additionally apply gradient clipping with value 1.0.
+
+Table 7: Hyperparameters for pretraining
+
+The hyperparameters for all the pre-training settings are summarized in Table 7.
+
+A.3 Implementation
+
+Our pretraining implementation is based on Megatron-LM and DeepSpeed. We include our code in the supplementary material. Due to the size limit of supplementary material, we cannot include the pretrained models, but will make them public available in the future.
+
+B Downstream Tasks
+
+B.1 SuperGLUE
+
+The SuperGLUE benchmark consists of 8 NLU tasks. We formulate them as blank infilling tasks, following. Table 8 shows the cloze questions and verbalizers we used in our experiments. For 3 tasks (ReCoRD, COPA, and WSC), the answer may consist of multiple tokens, and for the other 5 tasks, the answer is always a single token.
+
+When finetuning GLM on the SuperGLUE tasks, we construct the input using the cloze questions in Table 8 and replace the blank with a [MASK] token. Then we compute the score of generating each answer candidate. For the 5 single-token tasks, the score is defined to be the logit of the verbalizer token. For the 3 multi-token tasks, we use the sum of the log-probabilities of the verbalizer tokens. Thanks to the autoregressive blank infilling mechanism we proposed, we can obtain all the log-probabilities in one pass. Then we compute the cross entropy loss using the groundtruth label and update the model parameters.
+
+For the baseline classifiers, we follow the standard practice to concatenate the input parts of each task (such as the premise and hypothesis for textual entailment, or the passage, question and answer for ReCORD and MultiRC) and add a classification layer on top of the [CLS] token representation. We also implemented cloze-style finetuning for the other pre-trained models, but the performance was usually similar to the standard classifier, as we shown in the ablation study. Models with blank-infilling objectives, such as T5 and our GLM, benefits more from converting the NLU tasks into cloze questions. Thus for T5 and GLM, we report the performance after such conversion in our main results.

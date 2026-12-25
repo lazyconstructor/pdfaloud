@@ -1,0 +1,15 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+A Pretraining Setting
+
+A.1 Datasets
+
+To train GLMBase and GLMLarge, we use BookCorpus and Wikipedia used by BERT.
+
+To train GLMRoBERTa, we follow the pretraining datasets of RoBERTa, which consist of BookCorups, Wikipedia (16GB), CC-News (the English portion of the CommonCrawl News dataset 76GB), OpenWebText (web content extracted from URLs shared on Reddit with at least three upvotes, 38GB) and Stories (subset of CommonCrawl data filtered to match the story-like style of Winograd schemas, 31GB). The Stories dataset is no longer publicly available. Therefore, we remove the Stories dataset and replace OpenWebText with OpenWebText2 (66GB). The CC-News dataset is not publicly available and we use the CC-News-en published by. All the datasets used total 158GB of uncompressed texts, close in size to RoBERTa’s 160GB datasets.
+
+A.2 Hyperparameters
+
+The hyperparameters for GLMBase and GLMLarge are similar to those used by BERT. For trade-off of training speed and fair comparison with BERT (batch size 256 and 1,000,000 training steps), we use batch size of 1024 and 200,000 training steps for GLMLarge. Since GLMBase is smaller, we reduce the number of training steps to 120,000 to speed up pre-training. The hyperparameters for GLMDoc and GLMSent are the same as those of GLMLarge. The hyperparameters except Transformer architecture for GLM410M and GLM515M are the same as those of GLMLarge. The models are trained on 64 V100 GPUs for 200K steps with batch size of 1024 and maximum sequence length of 512, which takes about 2.5 days for GLMLarge.
+
+To train GLMRoBERTa, we follow most of the hyperparameters of RoBERTa. The main difference

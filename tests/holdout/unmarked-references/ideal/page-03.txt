@@ -1,0 +1,23 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+1998 and 2021 (Figure 1). Of these, 8,655 procedures were not found in the DNPR, and 4,438 procedures were not found in the DKAR. The median age at the time of the primary procedure was 68 years (interquartile range 61–75) and 95,864 (59.4%) of the knees related to women (Table 1). The most common procedure was TKA with 137,254 (85.0%) procedures followed by medial UKA with 16,946 (10.5%) procedures. 135,010 (83.7%) of the procedures were performed in public institutions.
+
+Figure 1. Flowchart describing data-collection process.
+
+Table 1. Demographics for primary knee arthroplasty patients at baseline (i.e., at the time of primary knee arthroplasty). Values are count (%) unless otherwise specified
+
+All revisions (Figure 2A)
+
+The absolute incidence of all n-grade revisions was: 10,638 (6.6%) 1st revisions, 2,148 (1.3%) 2nd revisions, 624 (0.3%) 3rd revisions, 223 (0.1%) 4th revisions, and 153 (0.1%) revision with a grade > 4. The maximal grade of revision performed during the observation period was 11.
+
+The 10-year revision-free survival of 161,384 primary procedures was 92.3% (CI 92.2–92.5) with 49,038 knees remaining at risk after 10 years. 10,638 1st-revision knees had a 10-year revision-free survival of 75.9% (CI 74.9–76.9) with 2,130 knees remaining at risk after 10 years. For the 2nd and 3rd revisions the 10-year revision-free survival was 65.1% (CI 62.6–67.6) and 57.8% (CI 53.4–62.5), respectively. The 10-year revision-free survival probability decreased significantly for each grade of revision except for the 2nd and 3rd revision.
+
+Major revisions (Figure 2B)
+
+We identified 13,786 revisions of which 11,568 (83.9%) were major revisions. The absolute incidence of the number of major n-grade revisions was: 9,166 1st revisions, 1,694 2nd revisions, 449 3rd revisions, 148 4th revisions, and 111 procedures with a grade > 4.
+
+The 10-year survival without major revision of 161,384 primary procedures was 93.4% (CI 93.2–93.5) with 49,573 knees remaining at risk after 10 years. Knees that had had a major 1st revision had a 10-year survival without major revision in 78.3% (CI 77.3–79.3) with 1,878 cases remaining at risk after 10 years. The 10-year survival without major revision for knees that had had 2 or 3 major revisions were 67.9% (CI 65.2–70.8) and 62.7% (CI 57.8–67.9), respectively. The 10-year implant survival probability without major revision decreased significantly for each grade of revision except for the 2nd and 3rd revision.
+
+Comparison 1998–2009 vs 2010–2021
+
+55,054 primary knee arthroplasties were performed from 1998 to 2009 and 106,330 from 2010 to 2021 (Table 2). The 10-year implant survival probabilities of primary knee arthroplasties were 91.4% (CI 91.1–91.6) in 1998–2009 and 93.3% (CI 93.1–93.5) in 2010–2021, corresponding to a difference
