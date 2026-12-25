@@ -56,20 +56,24 @@ Scores are measured on the text left after skipping, which is what the listener 
 
 ## Milestones
 
-### 1. Measure (current)
+### 1. Measure (complete, except for reviews)
+
+Everything is built and measured. **10 of the 15 reading texts still have to be reviewed by a person.**
 
 - Speed page for kokoro-js on WebGPU and WASM
 - Check of the npm audit warnings against the browser build
 - 5 difficult PDFs that may be shared, with source and licence
-- Ideal reading text for 3 pages of each, reviewed by a person
+- Ideal reading text for 3 pages of each, drafted for review by a person
 - Scoring script for junk read aloud, missing text and wrong order
 - Baseline score for plain PDF.js extraction
 
 **Done when** the reading texts are reviewed and the baseline is recorded.
 
-### 2. Clean the text
+### 2. Clean the text (current)
 
 Build the cleaner and compare it with the baseline on the same pages. Add PDFs it was not built against, so it is not tuned to only 5 files.
+
+Missing text counts as worse than leftover junk: a listener can ignore an extra word, but does not know when something was left out.
 
 **Done when** it clearly beats the baseline on all three scores, on both sets of files.
 
