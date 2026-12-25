@@ -43,6 +43,7 @@ Tools: TypeScript, Vite, PDF.js and kokoro-js. The result is a folder of static 
 | Title, headings, body text, lists | Read |
 | Page numbers, repeated headers and footers | Skipped |
 | Footnotes, tables, figure contents, reference lists | Skipped |
+| Equations on their own line, web addresses in brackets | Skipped |
 | Figure and table captions | Read after the paragraph they interrupt |
 | Citations such as [12] and (Smith, 2010) | Skipped |
 
@@ -51,6 +52,8 @@ Skipping citations and footnotes is decided. The other rules are starting points
 ### Labels, not deletions
 
 The cleaner labels citations and footnotes instead of deleting them. Each piece of text keeps its label, and the reading step skips the labels that are switched off. In the first version both are always skipped. This lets us add a "Read footnotes" switch later without changing the cleaner.
+
+The labels are body, heading, caption, citation, footnote, table, header and page number. Three more turned out to be needed: figure (words inside a picture), equation and link. Text the cleaner is unsure about is labelled body, so that it is read and not lost.
 
 Scores are measured on the text left after skipping, which is what the listener hears.
 
@@ -69,13 +72,15 @@ Everything is built and measured. **10 of the 15 reading texts still have to be 
 
 **Done when** the reading texts are reviewed and the baseline is recorded.
 
-### 2. Clean the text (current)
+### 2. Clean the text (built, goal partly met)
 
 Build the cleaner and compare it with the baseline on the same pages. Add PDFs it was not built against, so it is not tuned to only 5 files.
 
 Missing text counts as worse than leftover junk: a listener can ignore an extra word, but does not know when something was left out.
 
 **Done when** it clearly beats the baseline on all three scores, on both sets of files.
+
+**Where it stands:** junk and wrong order are clearly better on both sets. Missing text is the same as the baseline, which already loses almost nothing. One new document, with notes and captions in the margin, is still read badly. See the [scores and worst mistakes](docs/cleaner-scores.md).
 
 ### 3. Build the player
 

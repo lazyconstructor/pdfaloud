@@ -2,7 +2,7 @@
 
 Listen to any PDF, read the way a person would. Free, private and runs in your browser.
 
-> **Status: early development.** There is no working app yet. The first milestone is measuring how well PDF text can be cleaned before it is read aloud.
+> **Status: early development.** There is no working app yet. The text cleaner works on many papers, and the player comes next.
 
 ## Why
 
@@ -48,11 +48,12 @@ You need Node 22.18 or later.
 | Command | What it does |
 | --- | --- |
 | `npm install` | Install the packages |
-| `npm test` | Test the scoring script |
-| `npm run score` | Score plain PDF.js extraction on the test documents |
+| `npm run typecheck` | Check the types |
+| `npm test` | Test the cleaner and the scoring script |
+| `npm run score` | Compare the cleaner with plain PDF.js on the test documents |
 | `npm run build` | Build the [voice speed test](docs/speed-test.md) as a single HTML file |
 
-See [PLAN.md](PLAN.md) for the plan, [the baseline scores](docs/baseline.md) and [the test documents](tests/fixtures/README.md).
+See [PLAN.md](PLAN.md) for the plan, [the cleaner scores](docs/cleaner-scores.md) and [the test documents](tests/fixtures/README.md).
 
 ## Contributing
 
