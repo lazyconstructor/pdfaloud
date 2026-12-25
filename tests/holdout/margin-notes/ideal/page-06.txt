@@ -1,0 +1,17 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+Figure 5: Transformers perform layer normalisation (left hand schematic) which normalises the mean and standard deviation of each individual token in each sequence in the batch. Batch normalisation (right hand schematic), which normalises over the sequence and batch dimension together, is found to be far less stable.
+
+As this transform normalises each token individually and as LayerNorm is sometimes applied differently in CNNs, see figure 6, I would prefer to call this normalisation TokenNorm.
+
+This transform stops feature representations blowing up in magnitude as nonlinearities are repeatedly applied through neural networks. In transformers, LayerNorm is usually applied in the residual terms of both the MHSA and MLP stages.
+
+Putting this all together, we have the standard transformer block shown schematically in figure 7.
+
+Figure 6: In CNNs LayerNorm is ambiguous applied sometimes referring to normalising across both the features and the feature maps (i.e. across the height and width of the images) and sometimes just across the features (left hand schematic). As the height and width dimension in CNNs corresponds to the sequence dimension, 1 . . . N of transformers, the term ’LayerNorm’ is arguably used inconsistently (compare to figure 5). I would prefer to call the normalisation used in transformers ’token normalisation’ instead to avoid confusion. Batch normalisation (right hand schematic) is consistently defined.
+
+Figure 7: The transformer block. Residual connections are added to the multi-head self-attention (MHSA) stage and the multi-layer perceptron (MLP) stage. Layer normalisation is also applied to the inputs of both the MHSA and the MLP. They are then stacked. This block can then be repeated M times.
+
+3 Position encoding
+
+The transformer treats the data as a set — if you permute the columns of X(0) (i.e. re-order the tokens in the input sequence) you permute all the representations throughout the network X(m) in the same way. This is key for many applications since there may not be a natural way to order the original data into a sequence of tokens. For example, there is no single ‘correct’ order to map

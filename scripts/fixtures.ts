@@ -1,7 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-export const FIXTURES = resolve(import.meta.dirname, "../tests/fixtures");
+const TESTS = resolve(import.meta.dirname, "../tests");
+
+/** `fixtures` may be used to build the cleaner. `holdout` only checks it, so never tune on it. */
+export type DocumentSet = "fixtures" | "holdout";
 
 export interface IdealPage {
   number: number;
@@ -15,11 +18,12 @@ export interface Fixture {
   pages: IdealPage[];
 }
 
-export async function loadFixtures(): Promise<Fixture[]> {
-  const folders = (await readdir(FIXTURES, { withFileTypes: true })).filter((entry) => entry.isDirectory());
+export async function loadFixtures(set: DocumentSet): Promise<Fixture[]> {
+  const root = join(TESTS, set);
+  const folders = (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isDirectory());
   return Promise.all(
     folders.map(async ({ name }) => {
-      const ideal = join(FIXTURES, name, "ideal");
+      const ideal = join(root, name, "ideal");
       const files = (await readdir(ideal)).filter((file) => /^page-\d+\.txt$/.test(file)).sort();
       const pages = await Promise.all(
         files.map(async (file) => {
@@ -29,7 +33,7 @@ export async function loadFixtures(): Promise<Fixture[]> {
           return { number: Number(file.match(/\d+/)![0]), text: lines.join("\n").trim(), reviewed: status.startsWith("# REVIEWED") };
         }),
       );
-      return { name, pdf: join(FIXTURES, name, "source.pdf"), pages };
+      return { name, pdf: join(root, name, "source.pdf"), pages };
     }),
   );
 }

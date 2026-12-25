@@ -1,0 +1,23 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+then 1. at test-time auto-regressive generation can use incremental updates to compute the new representation efficiently, 2. at training time we can make the N auto-regressive predictions for the whole sequence p(w1 = w)p(w2 = w|w1)p(w2 = w|w1, w2) . . . p(wN = w|w1:N−1) in a single forwards pass.
+
+Unfortunately, the standard transformer introduced above does not have this property due to the form of the attention used. Every token attends to every other token, so if we add a new token to the sequence then the representation for every token changes throughout the transformer. However, if we mask the attention matrix so that it is upper-triangular An,n′ = 0 when n > n′ then the representation of each word only depends on the previous words. This then gives us the incremental property as none of the other operations in the transformer operate across the sequence.
+
+Adding a head. We’re now almost set to perform auto-regressive language modelling. We apply the masked transformer block M times to the input sequence of words. We then take the representation at token n − 1, that is xn−1(M) which captures causal information in the sequence at this point, and generate the probability of the next word through a softmax operation
+
+Here W is the vocabulary size, the wth word is w and {gw}w=1W are softmax weights that will be learned.
+
+4.2 Image classification
+
+For image classification the goal is to predict the label y given the input image which has been tokenised into the sequence X(0), that is p(y|X(0)). One way of computing this distribution would be to apply the standard transformer body M times to the tokenised image patches before aggregating the final layer of the transformer, X(M), across the sequence e.g. by spatial pooling h = n=1N xn(M) in order to form a feature representation for the entire image. The representation h could then be used to perform softmax classification. An alternative approach is found to perform better. Instead we introduce a new fixed (learned) token at the start n = 0 of the input sequence x0(0). At the head we use the n = 0 vector, x0(M), to perform the softmax classification. This approach has the advantage that the transformer maintains and refines a global representation of the sequence at each layer m of the transformer that is appropriate for classification.
+
+4.3 More complex uses
+
+The transformer block can also be used as part of more complicated systems e.g. in encoder-decoder architectures for sequence-to-sequence modelling for translation or in masked auto-encoders for self-supervised vision systems.
+
+5 Conclusion
+
+This concludes this basic introduction to transformers which aspired to be mathematically precise and to provide intuitions behind the design decisions.
+
+We have not talked about loss functions or training in any detail, but this is because rather standard deep learning approaches are used for these. Briefly,
