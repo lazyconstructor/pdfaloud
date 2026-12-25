@@ -1,3 +1,5 @@
+import type { TextProblem } from "./check-text.ts";
+
 /** What a piece of text is. Nothing is deleted: the reading step decides which labels to read. */
 export type Label =
   | "body"
@@ -55,5 +57,7 @@ export interface Block {
 }
 
 export interface CleanDocument {
+  /** Set if the text is missing, garbled or not in English. The app should show its message. */
+  problem: TextProblem | undefined;
   blocks: Block[];
 }

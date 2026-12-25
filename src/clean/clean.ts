@@ -1,9 +1,12 @@
+import { checkText } from "./check-text.ts";
 import { usesRoundBrackets } from "./citations.ts";
 import { labelHeaders } from "./headers.ts";
-import { labelPage, labelReferences, type TextGroup as Group } from "./labels.ts";
+import { isCaptionStart, labelRest, labelTables, looksLikeHeading } from "./labels.ts";
 import { buildLines, type Line } from "./lines.ts";
+import { labelMargins } from "./margin.ts";
 import { findGutter, readingOrder } from "./order.ts";
 import { collectWords, toBlock } from "./paragraphs.ts";
+import { labelReferences } from "./references.ts";
 import { findStyle, isBodySize, isProse, type Style } from "./style.ts";
 import type { CleanDocument, Label, PageContent } from "./types.ts";
 
@@ -14,17 +17,25 @@ export function clean(pages: PageContent[]): CleanDocument {
   const byPage = pages.map(buildLines);
   labelHeaders(pages, byPage);
   const style = findStyle(byPage.flat().filter((line) => !line.label));
-  for (const [i, page] of pages.entries()) labelPage(page, byPage[i]!, style);
+  labelMargins(byPage, style, isCaptionStart);
+  const parts = pages.map((page, i) => labelTables(page, byPage[i]!, style));
 
   const usual = usualGutter(byPage, style);
-  const flows = byPage.map((lines) => readingOrder(lines.filter((line) => FLOW.has(line.label)), usual));
+  const order = () => byPage.map((lines) => readingOrder(lines.filter((line) => FLOW.has(line.label)), usual));
+  labelReferences(order().flat(), style, (line) => looksLikeHeading(line, style));
+  for (const part of parts) labelRest(part, style);
+  const flows = order();
   const words = collectWords(byPage.flat());
   const groups = groupLines(flows.flat(), style);
-  labelReferences(groups);
   for (const [i, lines] of byPage.entries()) placeFloats(groups, lines, flows[i]!, usual);
   const text = groups.filter((group) => group.label === "body").map((group) => group.lines.map((line) => line.text).join(" "));
   const roundBrackets = usesRoundBrackets(text.join("\n"));
-  return { blocks: groups.map((group) => toBlock(group.label, group.lines, words, roundBrackets)) };
+  return { problem: checkText(pages), blocks: groups.map((group) => toBlock(group.label, group.lines, words, roundBrackets)) };
+}
+
+interface Group {
+  label: Label;
+  lines: Line[];
 }
 
 /** The column gap found on most pages, for pages with too little text to tell. */
@@ -72,6 +83,9 @@ function continuesParagraph(a: Line, b: Line, next: Line | undefined, style: Sty
   const indent = (line: Line, other: Line) => line.x0 - other.x0 > 0.6 * style.size && line.x0 - other.x0 < 4 * style.size;
   const starts = /^["“‘(\[]?[\p{Lu}\d]/u.test(b.text);
   if (/^[•▪■]/.test(b.text)) return false;
+  // The last line of a paragraph is often short. Compare it with the lines after it.
+  const right = Math.max(b.x1, next?.page === b.page ? next.x1 : 0) - b.x0;
+  if (ended && starts && isProse(b) && a.x1 - Math.min(a.x0, a.page === b.page ? b.x0 : a.x0) < 0.85 * right) return false;
   if (/^(\(?\d{1,2}[.)]\s|[a-z][.)]\s)/.test(b.text) && ended) return false;
 
   if (a.page === b.page && b.y > a.y - 1 && Math.abs(a.x0 - b.x0) < 0.6 * (a.x1 - a.x0 + 50)) {
@@ -111,8 +125,10 @@ function placeFloats(groups: Group[], lines: Line[], flow: Line[], usual: number
     const x1 = Math.max(...float.lines.map((line) => line.x1));
     const spans = gutter === undefined || (x0 < gutter && x1 > gutter + 1);
     const column = flow.filter((line) => spans || (x1 <= gutter + 1 ? line.x0 < gutter : line.x0 >= gutter - 1));
+    // A figure above all text belongs to the start of the page, whichever column its caption is in.
+    const isFirst = float.label === "caption" && flow.length > 0 && flow.every((line) => line.y > float.lines.at(-1)!.y);
     // The first line of running text that comes after it.
-    const next = column.find((line) => line.y > first.y) ?? (spans ? undefined : flow[flow.indexOf(column.at(-1)!) + 1]);
+    const next = isFirst ? flow[0] : column.find((line) => line.y > first.y) ?? (spans ? undefined : flow[flow.indexOf(column.at(-1)!) + 1]);
     insert(groups, float, next, flow, first.page);
   }
 }

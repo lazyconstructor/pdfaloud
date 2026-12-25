@@ -1,7 +1,7 @@
 import type { Line } from "./lines.ts";
 import { findGutter } from "./order.ts";
-import { closeUp, isBodySize, isProse, isReferencesHeading, type Style } from "./style.ts";
-import type { Label, PageContent } from "./types.ts";
+import { closeUp, isBodySize, isProse, type Style } from "./style.ts";
+import type { PageContent } from "./types.ts";
 
 const CAPTION = /^(fig(?:ure|\.)?|table|scheme|chart|box|algorithm)\s*((?:[A-Z]\.?)?\d+(?:\.\d+)*|[IVX]+)\b\s*([.:|])?/i;
 const FOOTNOTE_START = /^([*†‡§¶#]|\d{1,3}\s?(?=\p{Lu}|https?:|["“(]))/u;
@@ -18,24 +18,36 @@ interface Column {
   x1: number;
 }
 
+export interface PageLines {
+  page: PageContent;
+  lines: Line[];
+  columns: Column[];
+  captions: Line[][];
+}
+
 /**
- * Labels the lines of one page that are not running text. Anything that is not clearly
- * something else stays unlabelled and is read, because lost text is worse than extra text.
+ * Labels captions and tables. Anything that is not clearly something else stays unlabelled
+ * and is read, because lost text is worse than extra text.
  */
-export function labelPage(page: PageContent, all: Line[], style: Style): void {
+export function labelTables(page: PageContent, all: Line[], style: Style): PageLines {
+  // Captions in the margin are labelled already, and their tables and figures are not.
   const lines = all.filter((line) => !line.label);
   for (const line of lines) {
     if (line.runs[0]!.rotated) line.label = "figure";
     else if (CONTENTS.test(line.text)) line.label = "table";
   }
-
   const open = () => lines.filter((line) => !line.label);
   const columns = findColumns(open().filter((line) => isBodySize(line, style) && isProse(line)), open());
-
   const captions = labelCaptions(open(), style);
   for (const caption of captions) {
     if (isTable(caption[0]!)) labelTable(caption, open(), columns, style);
   }
+  return { page, lines, columns, captions };
+}
+
+/** Labels footnotes, words in figures, headings and equations, after the references are known. */
+export function labelRest({ page, lines, columns, captions }: PageLines, style: Style): void {
+  const open = () => lines.filter((line) => !line.label);
   labelFootnotes(page, lines, columns, style);
   for (const caption of captions) {
     if (!isTable(caption[0]!)) labelFigure(caption, open(), columns, style);
@@ -43,6 +55,8 @@ export function labelPage(page: PageContent, all: Line[], style: Style): void {
   labelHeadings(lines, columns, style);
   labelLeftovers(open(), captions.length > 0, columns, style);
 }
+
+export const isCaptionStart = (line: Line) => CAPTION.test(closeUp(line.text));
 
 export function columnOf(line: Line, columns: Column[]): Column {
   const middle = (line.x0 + line.x1) / 2;
@@ -133,24 +147,44 @@ function labelTable(caption: Line[], lines: Line[], columns: Column[], style: St
   for (const line of found) line.label = "table";
 }
 
+/**
+ * Follows the rows from the caption until running text starts below them. Text that stands
+ * beside the table, in a narrow column, is left alone.
+ */
 function tableLines(caption: Line[], lines: Line[], columns: Column[], style: Style, direction: 1 | -1): Line[] {
-  const area = areaOf(caption, columns);
+  const area = { x0: Math.min(...caption.map((line) => line.x0)), x1: Math.max(...caption.map((line) => line.x1)) };
+  // A caption inside one column belongs to a table inside that column.
+  const limit = areaOf(caption, columns);
   const found: Line[] = [];
   let edge = direction === 1 ? Math.max(...caption.map((line) => line.y)) : Math.min(...caption.map((line) => line.y));
-  const next = lines.filter((line) => (line.y - edge) * direction > 0).sort((a, b) => (a.y - b.y) * direction);
+  const next = lines.filter((line) => !line.label && overlap(line, limit) > 0 && (line.y - edge) * direction > 0).sort((a, b) => (a.y - b.y) * direction);
   for (const line of next) {
-    if (line.label || overlap(line, area) <= 0) continue;
     if (Math.abs(line.y - edge) > 5 * style.size) break;
+    const column = columnOf(line, columns);
+    const inside = overlap(line, area) > 0.5 * Math.min(line.x1 - line.x0, area.x1 - area.x0);
     // Neighbours count only in the same column: the column next to it can hold running text too.
-    const alone = !hasNeighbour(line, lines, columnOf(line, columns));
-    if (alone && isParagraph(line, columnOf(line, columns), style)) break;
-    if (alone && looksLikeHeading(line, style) && startsParagraph(line, lines, columns, style)) break;
+    const alone = !hasNeighbour(line, lines, column);
+    if ((alone && isParagraph(line, column, style)) || partOfParagraph(line, lines, columns, style)) {
+      if (inside) break;
+      continue;
+    }
+    // A long line of text next to the table, not under it.
+    if (overlap(line, area) <= 0 && isBodySize(line, style) && isProse(line) && line.x1 - line.x0 > 15 * style.size) continue;
+    if (alone && inside && looksLikeHeading(line, style) && startsParagraph(line, lines, columns, style)) break;
     found.push(line);
     edge = line.y;
     area.x0 = Math.min(area.x0, line.x0);
     area.x1 = Math.max(area.x1, line.x1);
   }
   return found;
+}
+
+/** A short line right above or below a line of running text, with the same look and left edge. */
+function partOfParagraph(line: Line, lines: Line[], columns: Column[], style: Style): boolean {
+  if (!isBodySize(line, style) || line.font !== style.font) return false;
+  const matches = (other: Line | undefined) =>
+    other !== undefined && !other.label && other.font === line.font && Math.abs(other.x0 - line.x0) < 2 * style.size && isBodySize(other, style) && isProse(other) && other.x1 - other.x0 > 12 * style.size && !hasNeighbour(other, lines, { x0: other.x0 - 2 * style.size, x1: other.x1 + 2 * style.size });
+  return matches(above(line, lines)) || matches(below(line, lines));
 }
 
 function areaOf(caption: Line[], columns: Column[]): Column {
@@ -208,9 +242,11 @@ function startsFootnote(line: Line): boolean {
   return (line.runs[0]!.raised && /^[\d*†‡§¶a-z]{1,3}$/.test(line.runs[0]!.text.trim())) || FOOTNOTE_START.test(line.text);
 }
 
-function looksLikeHeading(line: Line, style: Style): boolean {
+export function looksLikeHeading(line: Line, style: Style): boolean {
   const words = line.text.split(" ").length;
   const capitals = /\p{L}/u.test(line.text) && line.text === line.text.toUpperCase();
+  // "Methods. We asked…" is a paragraph that starts with a heading.
+  if (line.runs.at(-1)!.font === style.font && /[.:]\s/.test(line.text)) return false;
   return (
     line.font !== style.font &&
     line.size >= (capitals ? 0.78 : 0.88) * style.size &&
@@ -257,41 +293,4 @@ function labelLeftovers(lines: Line[], hasCaption: boolean, columns: Column[], s
 function isEquation(line: Line): boolean {
   const words = line.text.match(/\p{L}{3,}/gu) ?? [];
   return words.length <= 2 && /[=≈≤≥∑∏∫√⊆→∝]/.test(line.text) && !/[.,;]\s+\p{Lu}/u.test(line.text);
-}
-
-const ENTRY_YEAR = /\b(1[89]|20)\d\d[a-z]?\b/;
-/** "12(3):45–67", "12, 45–67", "doi", "In: Proceedings" and other signs of a source. */
-const ENTRY_SOURCE = /\d\s*(\([^)]*\))?\s*[:,;]\s*[A-Za-z]{0,2}\d+(\s*[–\-‐]\s*\d+)?|\bdoi\b|https?:|\bPress\b|\bpp?\.|\bEds?\.|\bIn:|\bProc|\barXiv|\bThesis|\bJournal\b/i;
-const ENTRY_NAME = /\p{Lu}[\p{L}'’\-]+,?\s+(\p{Lu}\.?[\s\-]?){1,3}[,.;&(]|et al/u;
-
-export interface TextGroup {
-  label: Label;
-  lines: Line[];
-}
-
-/**
- * Labels the entries of the reference list. The heading alone is not enough: end matter such
- * as "Funding" often stands next to the list or after it, and is not part of it.
- */
-export function labelReferences(groups: TextGroup[]): void {
-  // The last one, because tables can have a column called "References".
-  const start = groups.findLastIndex((group) => isReferencesHeading(group.lines[0]!.text));
-  if (start < groups.length / 3) return;
-  const page = groups[start]!.lines[0]!.page;
-  const after = groups.filter((group) => group.lines[0]!.page >= page && (group.label === "body" || group.label === "heading"));
-  const text = (group: TextGroup) => group.lines.map((line) => line.text).join(" ");
-  const isEntry = (group: TextGroup) => ENTRY_YEAR.test(text(group)) && ENTRY_SOURCE.test(text(group)) && ENTRY_NAME.test(text(group));
-
-  const entries = new Set(after.filter((group) => groups.indexOf(group) > start && isEntry(group)));
-  if (entries.size < 2) return;
-  const sizes = [...entries].map((group) => group.lines[0]!.size).sort((a, b) => a - b);
-  const size = sizes[sizes.length >> 1]!;
-  const sameSize = (group: TextGroup) => Math.abs(group.lines[0]!.size - size) < 0.3;
-  for (const [i, group] of after.entries()) {
-    if (!sameSize(group)) continue;
-    const between = [after[i - 1], after[i + 1]].every((other) => !other || isEntry(other)) && (after[i - 1] ?? after[i + 1]) !== undefined;
-    // Pieces of an entry that was cut by a column or line number.
-    if (isEntry(group) || between) group.label = "citation";
-  }
-  groups[start]!.label = "citation";
 }
