@@ -1,0 +1,31 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+1 Preliminaries
+
+Let’s start by talking about the form of the data that is input into a transformer, the goal of the transformer, and the form of its output.
+
+1.1 Input data format: sets or sequences of tokens
+
+In order to apply a transformer, data must be converted into a set or sequence of N tokens xn(0) of dimension D (see figure 1). The tokens can be collected into a matrix X(0) which is D × N. To give two concrete examples
+
+1. a passage of text can be broken up into a sequence of words or sub-words, with each word being represented by a single unique vector,
+
+2. an image can be broken up into a set of patches and each patch can be mapped into a vector.
+
+Figure 1: The input to a transformer is N vectors xn(0) which are each D dimensional. These can be collected together into an array X(0).
+
+The embeddings can be fixed or they can be learned with the rest of the parameters of the model e.g. the vectors representing words can be optimised or a learned linear transform can be used to embed image patches (see figure 2).
+
+A sequence of tokens is a generic representation to use as an input – many different types of data can be “tokenised” and transformers are then immediately applicable rather than requiring a bespoke architectures for each modality as was previously the case (CNNs for images, RNNs for sequences, deepsets for sets etc.). Moreover, this means that you don’t need bespoke handcrafted architectures for mixing data of different modalities — you can just throw them all into a big set of tokens.
+
+1.2 Goal: representations of sequences
+
+The transformer will ingest the input data X(0) and return a representation of the sequence in terms of another matrix X(M) which is also of size D × N . The slice xn = X:,n(M) will be a vector of features representing the sequence at the location of token n. These representations can be used for auto-regressive prediction of the next (n+1)th token, global classification of the entire sequence (by pooling across the whole representation), sequence-to-sequence or image-to-image prediction problems, etc. Here M denotes the number of layers in the transformer.
+
+Figure 2: Encoding an image: an example. An image is split into N patches. Each patch is reshaped into a vector by the vec operator. This vector is acted upon by a matrix W which maps the patch to a D dimensional vector xn(0). These vectors are collected together into the input X(0). The matrix W can be learned with the rest of the transformer’s parameters.
+
+2 The transformer block
+
+The representation of the input sequence will be produced by iteratively applying a transformer block
+
+The block itself comprises two stages: one operating across the sequence and one operating across the features. The first stage refines each feature independently according to relationships between tokens across the sequence e.g. how much a word in a sequence at position n depends on previous words at position n′ , or how much two different patches from an image are related to one another. This stage acts horizontally across rows of X(m−1). The second stage refines the features representing each token. This stage acts vertically across a column of X(m−1). By repeatedly applying the transformer block the representation at token n and feature d can be shaped by information at token n′ and feature d′.

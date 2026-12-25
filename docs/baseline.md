@@ -2,7 +2,7 @@
 
 This is what a listener would hear if pdfaloud read PDF.js output with no cleaning. The cleaner in milestone 2 has to beat it.
 
-**The numbers are provisional.** The reading texts they are measured against are partly drafts: a person has reviewed 5 of the 15, one from each document. Measured on 2026-12-23 with pdfjs-dist 6.5.438, on 15 pages from 5 documents. Run `npm run score` to repeat it.
+**The numbers are provisional.** The reading texts they are measured against are partly drafts: a person has reviewed 5 of the 15, one from each document. Measured on 2026-12-23 with pdfjs-dist 6.5.438, on 15 pages from 5 documents. `npm run score` repeats it, and also shows the scores of the cleaner. See [cleaner-scores.md](cleaner-scores.md) for the results.
 
 ## In simple language
 
@@ -51,6 +51,6 @@ Lower is better everywhere.
 
 - **The rules affect the junk score.** Citations such as (Smith, 2010) and footnotes count as junk, because pdfaloud will skip both.
 - **The order score depends on where the drafts put captions.** The PDFs do not say where a caption belongs.
-- **These PDFs store their columns in a sensible order.** Older PDFs and some made by other programs do not, so this set does not show how bad column order can get. Milestone 2 should add one.
+- **These PDFs store their columns in a sensible order.** Older PDFs and some made by other programs do not, so this set does not show how bad column order can get. Milestone 2 added one in [`tests/holdout`](../tests/holdout/README.md).
 - **Short headings that move** (under 5 words) count as missing and junk, not as wrong order. On page 5 of `textbook`, PDF.js puts the box title "Finding a middle ground" at the end of the page.
 - **The totals count words, not pages,** so pages with more text weigh more.

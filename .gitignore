@@ -20,9 +20,10 @@ models/
 *.ogg
 
 # PDFs are ignored by default so private files are not uploaded.
-# Shareable test files go in tests/fixtures/.
+# Shareable test files go in tests/fixtures/ and tests/holdout/.
 *.pdf
 !tests/fixtures/**/*.pdf
+!tests/holdout/**/*.pdf
 
 # Logs, editors and operating systems
 *.log

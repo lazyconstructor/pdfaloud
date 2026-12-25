@@ -1,0 +1,29 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+strates their potential as unsupervised open-domain QA systems.
+
+If the highlighted terms are meant to describe human-analogous understanding, comprehension, or recall of factual knowledge, then these are gross overclaims. If, instead, they are intended as technical terms, they should be explicitly defined.
+
+One important consequence of imprudent use of terminology in our academic discourse is that it feeds AI hype in the popular press. As NLP gains public exposure and is more widely used in applied contexts, it is increasingly important that the actual capabilities of our systems be accurately represented. In some cases, NLP experts speaking with the media are being appropriately careful, as in these two quotes in the New York Times:
+
+(4) These systems are still a really long way from truly understanding running prose. (Gary Marcus)
+
+(5) Though BERT passed the lab’s common-sense test, machines are still a long way from an artificial version of a human’s common sense. (Oren Etzioni)
+
+However, there are plenty of instances where the popular press gets it wrong, such as (6) from the B2C website, apparently based on the Google Blog post about BERT and search, which includes numerous statements like (7).
+
+(6) BERT is a system by which Google’s algorithm uses pattern recognition to better understand how human beings communicate so that it can return more relevant results for users.
+
+(7) Here are some of the examples that showed up our evaluation process that demonstrate BERTs ability to understand the intent behind your search.
+
+In sum, it is not clear from our academic literature whether all authors are clear on the distinction between form and meaning, but it is clear that the way we speak about what neural LMs are doing is misleading to the public.
+
+Part of the reason for this tendency to use imprecise language may well be that we do not yet fully understand what exactly it is about language that the large LMs come to implicitly represent. Their success, however, has sparked a subfield (‘BERTology’) that aims to answer this question. The methodology of probing tasks has been used to show that large LMs learn at least some information about phenomena such as English subject-verb agreement, constituent types, dependency labels, NER, and (core) semantic role types (again, all in English). Hewitt and Manning find information analogous to unlabeled dependency structures in the word vectors provided by ELMo and BERT (trained on English). And of course it is well established that vector-space representations of words pick up word classes, both syntactic (POS) and semantic (lexical similarity).
+
+Others have looked more closely at the success of the large LMs on apparently meaning sensitive tasks and found that in fact, far from doing the “reasoning” ostensibly required to complete the tasks, they were instead simply more effective at leveraging artifacts in the data than previous approaches. Niven and Kao find that BERT’s unreasonably good performance on the English Argument Reasoning Comprehension Task falls back to chance if the dataset is modified by adding adversarial examples that just negate one piece of the original, thus mirroring the distribution of lexical cues for each label. Similarly, McCoy et al. find that BERT’s performance on the English Multi-genre Natural Language Inference dataset is predicated on its ability to leverage syntactic heuristics involving overlap (of full constituents, subsequences, or simply bags of words). In a dataset carefully designed to frustrate such heuristics, BERT’s performance falls to significantly below chance.
+
+In this brief overview of BERTology papers we have highlighted both the extent to which there is evidence that large LMs can learn aspects of linguistic formal structure (e.g. agreement, dependency structure), and how their apparent ability to “reason” is sometimes a mirage built on leveraging artifacts in the training data (i.e. form, not meaning). Our contribution is an argument on theoretical grounds that a system exposed only to form in its training cannot in principle learn meaning.
+
+3 What is meaning?
+
+We start by defining two key terms: We take form to be any observable realization of language: marks

@@ -1,0 +1,23 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+in Figure 1, where the appropriate answers are a number or a region of the photo, respectively.
+
+Figure 1: Photo stimuli 1 (L) and 2 (R)
+
+Reflections In both cases, the tests are ridiculous. It seems patently unfair to ask the model to perform them, given what it was trained on. But that is precisely the point we are trying to make: a system that has learned the meaning (semantics) of a programming language knows how to execute code in that language. And a system that has learned the meaning of a human language can do things like answer questions posed in the language about things in the world (or in this case, in pictures).
+
+In other words, what’s interesting here is not that the tasks are impossible, but rather what makes them impossible: what’s missing from the training data. The form of Java programs, to a system that has not observed the inputs and outputs of these programs, does not include information on how to execute them. Similarly, the form of English sentences, to a system that has not had a chance to acquire the meaning relation C of English, and in the absence of any signal of communicative intent, does not include any information about what language-external entities the speaker might be referring to. Accordingly, a system trained only on the form of Java or English has no way learn their respective meaning relations.
+
+6 Human language acquisition
+
+One common reason for believing LMs might be learning meaning is the claim that human children can acquire language just by listening to it. This is not supported by scholarly work on language acquisition: rather, we find that human language learning is not only grounded in the physical world around us, but also in interaction with other people in that world. Kids won’t pick up a language from passive exposure such as TV or radio: Snow et al. note in passing that Dutch-speaking kids who watch German TV shows by choice nonetheless don’t learn German. Kuhl shows experimentally that English-learning infants can learn Mandarin phonemic distinctions from brief interactions with a Mandarin-speaking experimenter but not from exposure to Mandarin TV or radio.
+
+Baldwin and others argue that what is critical for language learning is not just interaction but actually joint attention, i.e. situations where the child and a caregiver are both attending to the same thing and both aware of this fact. This theoretical perspective is substantiated with experimental results showing that toddlers (observed at 15 and 21 months) whose caregivers “follow into” their attention and provide labels for the object of joint attention more have larger vocabularies; that toddlers (18–20 months old) don’t pick up labels uttered by someone behind a screen, but do pick up labels uttered by someone performing joint attention with them; and that at around 10–11 months of age babies pay attention to whether a person’s eyes are open or not in terms of whether to follow their gaze, and the degree to which infants in fact follow gaze at 10–11 months while vocalizing themselves predicts vocabulary comprehension 7–8 months later.
+
+In summary, the process of acquiring a linguistic system, like human communication generally, relies on joint attention and intersubjectivity: the ability to be aware of what another human is attending to and guess what they are intending to communicate. Human children do not learn meaning from form alone and we should not expect machines to do so either.
+
+7 Distributional semantics
+
+Distributional semanticists have long been aware that grounding distributional representations in the real world is challenging. The lexical similarity relations learned by distributional models trained on text don’t in themselves connect any of those words to the world, and the distributions of words may not match the distribution of things in the world (consider four-legged dogs).
+
+One approach to providing grounding is to train distributional models on corpora augmented with perceptual data, such as photos or other modalities. Another is to look to interaction data, e.g. a dialogue corpus with success annotations, including low-level success signals such as

@@ -14,5 +14,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["speed-test", "scripts", "tests", "vite.config.ts"]
+  "include": ["src", "speed-test", "scripts", "tests", "vite.config.ts"]
 }
