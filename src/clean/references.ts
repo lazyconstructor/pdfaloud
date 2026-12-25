@@ -4,8 +4,9 @@ import { isBodySize, isReferencesHeading, type Style } from "./style.ts";
 /** "Smith J", "Smith, J. K.", "J. K. Smith" */
 const NAME_FIRST = /\p{Lu}[\p{L}'’\-]+,?\s(?:\p{Lu}\.?[\s\-‐]?){1,3}(?=[,.;:&(]|\s(?:and|et|in)\b|$)/gu;
 const NAME_LAST = /(?:\b\p{Lu}\.[\s\-‐]?){1,3}\s?(?:(?:van|von|de|der|di|la)\s)*\p{Lu}[\p{L}'’\-]+/gu;
-/** "Jane Smith, John Lee, and" */
-const FULL_NAMES = /(?:\p{Lu}\p{Ll}+\s(?:\p{Lu}\.\s)?\p{Lu}[\p{L}\-]+,\s){2}|(?:\p{Lu}\p{Ll}+\s(?:\p{Lu}\.\s)?\p{Lu}[\p{L}\-]+,?\s)and\s\p{Lu}/u;
+/** "Jane Smith, John K. Lee, and": some fields write names in full. */
+const FULL_NAME = /\p{Lu}\p{Ll}[\p{L}\-]*(?:\s\p{Lu}\.)*\s(?:(?:van|von|de|der|di|la)\s)*\p{Lu}[\p{L}'’\-]+(?=,|\sand\s\p{Lu}|\.\s(?:19|20)\d\d|$)/gu;
+
 /** "12(3):45–67", "12, 45–67", "2019;12:e45" */
 const VOLUME = /\b\d{1,4}\s*(?:\([^()]{1,12}\))?\s*[:,;]\s*(?:pp?\.\s*)?[A-Za-z]{0,2}\d+\s*[–\-‐−]\s*[A-Za-z]?\d+|\b(?:19|20)\d\d\s*;\s*\d+|\b\d{1,4}\s*(?:\(\d{1,3}\))?:\s?[A-Za-z]?\d{2,}/u;
 const IDENTIFIER = /\bdoi\b|doi\.org|\bPMID\b|\bPMCID\b|\barXiv\b|\bISBN\b|\[(?:CrossRef|PubMed|Google Scholar)\]|\bCoRR\b/i;
@@ -18,7 +19,12 @@ const SENTENCE = /\b(?:we|our|us|was|were|is|are|been|this|these|that|which|have
 /** "CC, JB and RJ contributed": end matter is full of initials too. */
 const END_MATTER = /\b(?:contribut|acknowledg|fund(?:ed|ing)\b|conceived|perform(?:ed|ing)|draft|support(?:ed)? by|grants?\b|disclaimer|publisher[’']s note|wrote\b|written by|author\(s\)|authors\b|competing|conflicts? of interest|declare|thank|approved|consent|manuscript|affiliation)/i;
 
-const countNames = (text: string) => Math.max(text.match(NAME_FIRST)?.length ?? 0, text.match(NAME_LAST)?.length ?? 0, FULL_NAMES.test(text) ? 1 : 0);
+function countNames(text: string): number {
+  const full = text.match(FULL_NAME)?.length ?? 0;
+  // One pair of capitals can be anything, such as "New York,". Two or a year make it a list of names.
+  const isList = full >= 2 || (full === 1 && /\.\s(?:19|20)\d\d[a-z]?\./.test(text));
+  return Math.max(text.match(NAME_FIRST)?.length ?? 0, text.match(NAME_LAST)?.length ?? 0, isList ? full : 0);
+}
 
 /** Above zero: looks like part of a reference list. Below zero: looks like ordinary text. */
 export function referenceScore(line: Line, style: Style): number {
@@ -27,7 +33,6 @@ export function referenceScore(line: Line, style: Style): number {
   const names = countNames(text);
   let score = -0.7;
   score += Math.min(names, 3) * 1.1;
-  if (names === 0 && FULL_NAMES.test(text)) score += 1.8;
   if (VOLUME.test(text)) score += 2.2;
   if (IDENTIFIER.test(text)) score += 2.2;
   if (PUBLISHER.test(text)) score += 1.6;
@@ -89,6 +94,10 @@ export function labelReferences(lines: Line[], style: Style, isHeading: (line: L
 }
 
 function label(lines: Line[], scores: number[], start: number, end: number, headings: boolean[]): void {
+  // Nothing above the heading belongs to the list, unless it is a list of its own.
+  const heading = headings.indexOf(true, start);
+  if (heading > start && heading <= end && scores.slice(start, heading).filter((score) => score >= 1.1).length < 8) start = heading;
+
   let first = start;
   let last = end;
   if (headings[first]) first++;
@@ -97,7 +106,7 @@ function label(lines: Line[], scores: number[], start: number, end: number, head
   // Ends of entries can look like text, and text next to the list like an entry. Go by the look of the lines.
   while (last > first && scores[last]! < 0 && !sameEntry(lines[last - 1]!, lines[last]!)) last--;
   while (last + 1 < lines.length && scores[last + 1]! > -3 && sameEntry(lines[last]!, lines[last + 1]!) && !endsEntry(lines[last]!)) last++;
-  const strong = scores.slice(first, last + 1).filter((score) => score >= 1.3).length;
+  const strong = scores.slice(first, last + 1).filter((score) => score >= 1.1).length;
   const known = headings[start] || headings[start - 1];
   if (strong < 2 || strong < 0.3 * (last - first + 1)) return;
   if (!known) {
@@ -108,7 +117,12 @@ function label(lines: Line[], scores: number[], start: number, end: number, head
     const share = (test: (line: Line) => boolean) => part.filter(test).length / size;
     if (strong < 8 || share((line) => YEAR.test(line.text)) < 0.05 || share((line) => countNames(line.text) > 0) < 0.12) return;
   }
-  for (let i = first; i <= last; i++) lines[i]!.label = "citation";
+  // A thank-you note can stand between two columns of entries. It has the size of ordinary text.
+  const sizes = lines.slice(first, last + 1).map((line) => line.size).sort((a, b) => a - b);
+  const usual = sizes[sizes.length >> 1]!;
+  for (let i = first; i <= last; i++) {
+    if (scores[i]! >= 0 || lines[i]!.size < usual + 0.8) lines[i]!.label = "citation";
+  }
   if (headings[start]) lines[start]!.label = "citation";
   else if (headings[start - 1]) lines[start - 1]!.label = "citation";
 }

@@ -255,3 +255,18 @@ test("the cleaned document carries the problem", () => {
   assert.equal(clean([page(1, []), page(2, [])]).problem?.reason, "no-text");
   assert.equal(clean([filled(1, SENTENCE)]).problem, undefined);
 });
+
+test("skips references with full names, and keeps what stands above their heading", () => {
+  const full = Array.from({ length: 10 }, (_, i) => [
+    "Yossi Adler, Einat Kerman, Yonatan Belkin, and Ofer",
+    `Lavon. 20${10 + i}. Fine-grained analysis of sentence`,
+    `embeddings. In Proceedings of the Conference, pages 1${i}–2${i}.`,
+  ]).flat();
+  const document = clean([
+    page(1, prose("first", 100, 40)),
+    page(2, [item("The authors wish to thank Maria Rossi, John Lee and the families.", LEFT, 100), item("References", LEFT, 130, { font: "bold" }), ...list(145, full), item("A Appendix", LEFT, 490, { font: "bold" }), ...prose("appendix", 505, 12)]),
+  ]);
+  const text = readingText(document);
+  assert.doesNotMatch(text, /Adler|Fine-grained|pages/);
+  assert.match(text, /wish to thank Maria Rossi.*A Appendix.*appendix line 11/s);
+});

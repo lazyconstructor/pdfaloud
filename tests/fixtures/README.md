@@ -14,12 +14,15 @@ Each folder holds one difficult PDF (`source.pdf`) and the ideal reading text fo
 | `swapped-columns` | The file stores the right column before the left one. Also a table beside a narrow column | Nicole Muschol and others, "A phase I/II study on intracerebroventricular tralesinidase alfa in patients with Sanfilippo syndrome type B", *Journal of Clinical Investigation* 133(2) (2023), e165076. [doi:10.1172/JCI165076](https://doi.org/10.1172/JCI165076), PMC9843052 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `conference-paper` | Narrow gap between columns, footnotes in both columns, numbered examples, many citations inside sentences | Emily M. Bender and Alexander Koller, "Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data", *ACL 2020*, 5185–5198. [doi:10.18653/v1/2020.acl-main.463](https://doi.org/10.18653/v1/2020.acl-main.463) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `margin-notes` | Notes and figure captions in the margin, equations in and between sentences | Richard E. Turner, "An Introduction to Transformers", version 6 (2026). [arXiv:2304.10557](https://arxiv.org/abs/2304.10557) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `appendix-after-references` | The appendix starts in the middle of a page, right after the last reference | Zhengxiao Du and others, "GLM: General Language Model Pretraining with Autoregressive Blank Infilling", *ACL 2022*, 320–335. [doi:10.18653/v1/2022.acl-long.26](https://doi.org/10.18653/v1/2022.acl-long.26) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 The first four papers were downloaded on 2026-12-23 from the [PMC open access collection](https://registry.opendata.aws/ncbi-pmc/). Each licence was checked in the article's own record there, and the files are unchanged.
 
 The textbook file was downloaded on 2026-12-23 from [OpenStax](https://assets.openstax.org/oscms-prodcms/media/documents/AmericanGovernment3e-WEB.pdf). It is pages 19 to 42 of the book's PDF, with nothing changed on the pages. The licence is stated on the copyright page of that file. OpenStax now publishes some books under a non-commercial licence, so check each edition before adding another. Its licence also asks for "Access for free at openstax.org" to stay on the pages, so do not crop them.
 
 `swapped-columns`, `conference-paper` and `margin-notes` were downloaded on 2026-12-25 and are unchanged. Their licences were checked in the PMC collection, on the ACL Anthology page and on the arXiv page. They were the held-out set of milestone 2, and moved here in milestone 2.1 so that their mistakes could be fixed.
+
+`appendix-after-references` was downloaded on 2026-12-25 and is unchanged. Its licence was checked on its ACL Anthology page. It was a held-out document for part of milestone 2.1.
 
 The reading texts are adapted from the documents: citations, footnotes and similar parts are left out. They stay under the licence of the document they come from, not the Apache licence of this repo.
 
