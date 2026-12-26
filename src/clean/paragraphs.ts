@@ -1,6 +1,6 @@
 import { findSpans } from "./citations.ts";
 import { hasSpace, type Line, type Run } from "./lines.ts";
-import type { Block, Box, Label, Piece } from "./types.ts";
+import type { Block, Label, Piece, TextBox } from "./types.ts";
 
 /** How often each word is used away from the ends of lines, where it can be cut in half. */
 export type Words = Map<string, number>;
@@ -101,18 +101,24 @@ function toPieces(letters: Letter[]): Piece[] {
   return pieces;
 }
 
-/** One box per line of text. */
-function toBoxes(letters: Letter[]): Box[] {
-  const boxes = new Map<Line, { x0: number; x1: number }>();
-  for (const { run, line, at } of letters) {
-    if (!run) continue;
-    const step = run.width / Math.max(1, [...run.text].length);
-    const x = run.x + at * run.width;
-    const box = boxes.get(line);
-    if (box) {
-      box.x0 = Math.min(box.x0, x);
-      box.x1 = Math.max(box.x1, x + step);
-    } else boxes.set(line, { x0: x, x1: x + step });
+function toBoxes(letters: Letter[]): TextBox[] {
+  const boxes: TextBox[] = [];
+  let run: Run | undefined;
+  let offset = 0;
+  for (const { char, run: next, line, at } of letters) {
+    const start = offset;
+    offset += char.length;
+    if (!next) continue;
+    const step = next.width / Math.max(1, [...next.text].length);
+    const x = next.x + at * next.width;
+    const last = boxes.at(-1);
+    if (last && next === run) {
+      last.width = x + step - last.x;
+      last.to = offset;
+    } else {
+      boxes.push({ x, y: line.y - line.size, width: step, height: 1.25 * line.size, from: start, to: offset });
+      run = next;
+    }
   }
-  return [...boxes].map(([line, { x0, x1 }]) => ({ x: x0, y: line.y - line.size, width: x1 - x0, height: 1.25 * line.size }));
+  return boxes;
 }

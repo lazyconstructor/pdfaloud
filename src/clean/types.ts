@@ -44,12 +44,20 @@ export interface Box {
   height: number;
 }
 
+/** Where one stretch of a piece is on the page. */
+export interface TextBox extends Box {
+  /** The letters of the piece it holds, from the first up to but not including the second. */
+  from: number;
+  to: number;
+}
+
 /** Text with one label on one page, and where it sits, so that it can be highlighted. */
 export interface Piece {
   text: string;
   label: Label;
   page: number;
-  boxes: Box[];
+  /** One box for each part that PDF.js reported, in reading order. */
+  boxes: TextBox[];
 }
 
 /** A paragraph, heading, caption, table and so on. Its pieces are in reading order. */

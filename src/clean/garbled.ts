@@ -25,6 +25,8 @@ export function findDamagedFonts(pages: PageContent[]): Set<string> {
 }
 
 function isDamaged(text: string): boolean {
+  // Some equation editors hide their code in the text, as "<latexit sha1_base64=…".
+  if (text.includes("latexit sha1_base64")) return true;
   const visible = text.replace(/\s/g, "").length;
   const broken = text.match(BROKEN)?.length ?? 0;
   const words = (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).filter((word) => !GENES.test(word));
