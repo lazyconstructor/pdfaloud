@@ -7,7 +7,7 @@ export interface Part {
 const NEVER_ENDS = /(?:^|[\s(\[“"‘'–—])(?:e\.g|i\.e|cf|vs|viz|figs?|eqs?|eqns?|secs?|sects?|tabs?|refs?|nos?|vols?|pp?|chs?|chaps?|apps?|suppl|dr|mr|mrs|ms|prof|st|jr|sr|approx|ca|resp|dept|univ|gen|gov|sen|rep|lt|col|sgt|hon|rev|eds?)\.$/i;
 /** Ends a sentence only if a typical first word follows. */
 const SELDOM_ENDS = /(?:\bet\sal|\b(?:etc|inc|ltd|corp|co|a\.m|p\.m|ph\.d|b\.c|a\.d|u\.s|u\.k|u\.s\.a|e\.u|d\.c|i\.v|i\.c\.v|s\.d|n\.s)|(?:^|[\s(.])\p{Lu})\.$/iu;
-const FIRST_WORD =
+export const FIRST_WORD =
   /^[“"‘'(\[]*(?:The|This|These|That|Those|There|They|Their|Then|Thus|Therefore|To|Today|Through|Throughout|A|An|And|As|At|After|Although|Also|Another|All|Among|Additionally|Accordingly|Because|Before|Between|Both|But|By|Compared|Consequently|Consistent|Despite|Different|During|Each|Even|Every|Finally|First|For|From|Further|Furthermore|Given|He|Hence|Her|Here|His|How|However|I|If|In|Indeed|Instead|It|Its|Later|Like|Many|More|Moreover|Most|Nevertheless|Next|No|Nor|Not|Now|Of|On|Once|One|Only|Or|Other|Others|Our|Over|Overall|Recently|Results|Second|She|Similar|Similarly|Since|So|Some|Specifically|Still|Such|Taken|Third|Under|Unlike|Until|Using|We|What|When|Where|Whereas|Whether|Which|While|Who|Why|With|Within|Without|Yet|You)\b/;
 
 const END = /[.?!…]+[”"’')\]]*(?=\s)/gu;

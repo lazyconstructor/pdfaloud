@@ -110,6 +110,22 @@ How it works:
 - The speed check uses the first sentences of the document itself. If the laptop is too slow, the warning comes before any sound.
 - The place in each PDF is stored in the browser as a sentence number and a page number, under an ID that is part of the PDF. No file names and no text are stored.
 
+### 3.1 Say abbreviations and symbols correctly (done)
+
+A step just before the voice (`src/speech/spoken.ts`) turns written text into the words a person would say: "p < 0.05" becomes "p less than 0.05", "1998–2021" becomes "1998 to 2021", "Figs. 1 and 2" becomes "Figures 1 and 2", and "5 mg/mL" becomes "5 milligrams per milliliter".
+
+- Only the voice gets this text. The page, the highlight and the saved places keep the written text.
+- When a sign can mean several things, the words around it decide. If that is not enough, the text stays as it is.
+- The voice holds 510 sounds and silently drops the rest. A sentence with more than 500 is spoken in parts, which become one clip.
+- The tests compare the sounds that kokoro-js makes, not only the text.
+
+Known limits:
+
+- Raised numbers are often lost in the PDF: "10⁵" arrives as "105" and is read that way. Only "× 10−4" can be recognised.
+- Signs that the PDF itself stores wrongly, such as a "µ" that is missing in "1 µg/ml", cannot be repaired.
+- "Evasin -1", with a stray space, is read as "minus 1". Dropping the minus could change a real number.
+- Formulas are still not read properly.
+
 ### 4. Release v0.1
 
 Public demo, a full chapter on ordinary laptops, accessibility check, checks in several browsers, and instructions for reporting PDFs that read badly.
