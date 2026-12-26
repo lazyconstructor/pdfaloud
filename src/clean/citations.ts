@@ -49,6 +49,34 @@ function namesSources(text: string): boolean {
   return names > 0 && (years > 0 || /\bin press\b/.test(text));
 }
 
+/** Where one source or remark in a bracket ends and the next starts: at ";" and before "e.g." or "see". */
+const PART = /;|,?\s+(?=(?:e\.g\.|see|cf\.|but see|reviewed in)[\s,])/gu;
+
+/**
+ * The parts of a bracket that name sources. "(verbs, e.g. Lin et al., 2015)" keeps "verbs",
+ * and "(from (Lee, 2010), adapted)" keeps "Lee", which the sentence needs.
+ */
+function sourcesIn(bracket: string, start: number, text: string): Span[] {
+  const open = bracket.search(/[(\[]/);
+  const before = text.slice(Math.max(0, start - 200), start);
+  const depth = (before.match(/\(/g)?.length ?? 0) - (before.match(/\)/g)?.length ?? 0);
+  const isNested = depth > 0 && bracket.startsWith(" (") && /\b(?:from|by|in|of|see|to|and)$/.test(before);
+  if (isNested && namesSources(bracket)) {
+    const year = bracket.search(new RegExp(String.raw`,?\s*${YEAR}`, "u"));
+    return [
+      { start: start + open, end: start + open + 1, label: "citation" },
+      { start: start + year, end: start + bracket.length, label: "citation" },
+    ];
+  }
+
+  const inside = bracket.slice(open + 1, -1);
+  const cuts = [...inside.matchAll(PART)].filter((match) => match.index > 0);
+  const edges = [0, ...cuts.map((match) => match.index), inside.length];
+  const parts = edges.slice(1).map((end, i) => ({ from: edges[i]!, to: end, isSource: namesSources(inside.slice(edges[i]!, end)) }));
+  if (parts.every((part) => part.isSource)) return [{ start, end: start + bracket.length, label: "citation" }];
+  return parts.filter((part) => part.isSource).map((part) => ({ start: start + open + 1 + part.from, end: start + open + 1 + part.to, label: "citation" as const }));
+}
+
 const LINK = /\s*\((?:https?:\/\/|www\.)[^\s)]*\s?\)|\s*(?:https?:\/\/|www\.)[^\s)]*[^\s).,;]/gu;
 const CREDIT = /\s*\((?:photo\s+)?credits?\b(?:[^()]|\([^()]*\))*\)/giu;
 
@@ -73,7 +101,7 @@ export function findSpans(text: string, roundBrackets = false): Span[] {
   };
   add(CREDIT, "citation");
   add(SQUARE, "citation");
-  add(BRACKET, "citation", (match) => namesSources(match[0]));
+  for (const match of text.matchAll(BRACKET)) spans.push(...sourcesIn(match[0], match.index, text));
   add(YEAR_AFTER_NAME, "citation", (match) => !NOT_NAME.test(match[1]!));
   if (roundBrackets) add(ROUND, "citation");
   add(LINK, "link");

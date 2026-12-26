@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findSpans, usesRoundBrackets } from "../src/clean/citations.ts";
+import { checkText } from "../src/clean/check-text.ts";
 import { clean } from "../src/clean/clean.ts";
 import { readingOrder } from "../src/clean/order.ts";
 import { keepsHyphen } from "../src/clean/paragraphs.ts";
@@ -154,5 +155,129 @@ test("rejoins split words and keeps real hyphens", () => {
   assert.equal(keepsHyphen("the rich-", "club is", words), true);
   assert.equal(keepsHyphen("a time-", "varying signal", words), true);
   assert.equal(keepsHyphen("a consider-", "able part", words), false);
+  assert.equal(keepsHyphen("sequence or image-", "to-image tasks", words), true);
   assert.equal(keepsHyphen("the Inter-", "American bank", words), true);
+});
+
+const ENTRIES = Array.from({ length: 14 }, (_, i) => [
+  `${i + 1}. Smith J, Brown K, Lee M. The effect of sleep on`,
+  `memory in adults. J Sleep Res. 20${10 + i};12(3):4${i}–6${i}.`,
+]).flat();
+const list = (from: number, entries = ENTRIES) => entries.map((text, i) => item(text, LEFT, from + 11 * i, { size: 8.5, width: 230 }));
+const prose = (name: string, y: number, count: number) =>
+  Array.from({ length: count }, (_, i) => item(`${name} line ${i} says that we were able to show how this has`, LEFT, y + 12 * i, { width: 235 }));
+
+test("skips a reference list that has no heading", () => {
+  const document = clean([page(1, prose("first", 100, 40)), page(2, [...prose("last", 100, 10), ...list(240)])]);
+  assert.equal(labelled(document, "citation").join(" ").match(/J Sleep Res/g)?.length, 14);
+  assert.doesNotMatch(readingText(document), /Smith|Sleep Res/);
+  assert.match(readingText(document), /last line 9/);
+});
+
+test("reads an appendix and end matter that follow the references", () => {
+  const document = clean([
+    page(1, prose("first", 100, 40)),
+    page(2, [item("References", LEFT, 100, { font: "bold" }), ...list(115), item("A Extra Results", LEFT, 440, { font: "bold" }), ...prose("appendix", 455, 12)]),
+    page(3, [...prose("more", 100, 12), item("We thank Karie Mantey, MD, Sarah Bauer, MD, and Ian Reineking, PharmD.", LEFT, 245, { size: 8.5 }), item("Author contributions", LEFT, 260, { font: "bold" }), item("JS, KB and ML conceived the study, and JS wrote the draft.", LEFT, 275, { size: 8.5 })]),
+  ]);
+  const text = readingText(document);
+  assert.doesNotMatch(text, /References|Sleep Res/);
+  assert.match(text, /A Extra Results\n\nappendix line 0 .*appendix line 11.*more line 11/s);
+  assert.match(text, /We thank Karie Mantey.*JS, KB and ML conceived/s);
+});
+
+test("a paragraph with many sources is not a reference list", () => {
+  const cited = Array.from({ length: 30 }, (_, i) => item(`This was shown by others (Smith et al., 20${10 + (i % 10)}), and we agree that it`, LEFT, 100 + 12 * i, { width: 235 }));
+  const text = readingText(clean([page(1, [...cited, ...prose("end", 470, 10)])]));
+  assert.equal(text.match(/This was shown by others/g)?.length, 30);
+});
+
+test("skips notes in the margin and reads captions there at their own height", () => {
+  const small = { size: 7.5, font: "small", width: 110 };
+  const wide = (from: number, count: number, name: string) => Array.from({ length: count }, (_, i) => item(`${name} line ${i} has many more ordinary words in it than the others do`, LEFT, from + 12 * i, { width: 330 }));
+  const pages = [1, 2, 3].map((n) =>
+    page(n, [
+      ...wide(100, 14, `p${n}top`), item(`p${n}top ends here.`, LEFT, 268), ...wide(296, 14, `p${n}low`), item("It ends.", LEFT, 464),
+      ...["Glossary", "Alpha: the first letter of the", "Greek alphabet, used here for"].map((text, i) => item(text, 400, 110 + 9 * i, small)),
+      ...["Figure 1: A caption in the", "margin of the page"].map((text, i) => item(text, 400, 200 + 9 * i, small)),
+    ]),
+  );
+  const text = readingText(clean(pages), { page: 2 });
+  assert.doesNotMatch(text, /Glossary|Greek/);
+  assert.match(text, /p2top ends here\.\n\nFigure 1: A caption in the margin of the page\n\np2low line 0/);
+});
+
+test("text squeezed beside a table is read in one piece", () => {
+  const small = { size: 8, font: "small" };
+  const rows = [0, 1, 2, 3, 4, 5].flatMap((row) => [item(`Group ${row}`, LEFT, 125 + 11 * row, small), item("12.5", 150, 125 + 11 * row, small), item("33", 230, 125 + 11 * row, small)]);
+  const narrow = Array.from({ length: 9 }, (_, i) => item(`narrow line ${i} has a few more words in`, 330, 100 + 12 * i, { width: 210 }));
+  const document = clean([page(1, [...narrow, item("Table 1. Results of all of the groups in this study", LEFT, 110, { ...small, width: 260 }), ...rows, ...column("left", LEFT, 215, 25), ...column("right", RIGHT, 215, 25)])]);
+  assert.match(readingText(document), /narrow line 0 .*narrow line 8/s);
+  assert.doesNotMatch(readingText(document), /Group|12\.5/);
+});
+
+test("brackets with sources and other words keep the other words", () => {
+  assert.equal(skip("classes (POS, e.g. Lin et al., 2015) and"), "classes (POS) and");
+  assert.equal(skip("trust above (from (Rousseau et al., 1998), inspired by (Mayer et al., 1995)) is"), "trust above (from Rousseau et al., inspired by Mayer et al.) is");
+  assert.equal(skip("as shown (Lee, 2010; see Table 3) here"), "as shown (; see Table 3) here");
+});
+
+const SENTENCE = "the students of this school have already finished reading several chapters of the history books and they were happy with the results";
+const filled = (number: number, text: string) => page(number, Array.from({ length: 12 }, (_, i) => item(text, LEFT, 100 + 12 * i)));
+const shift = (text: string) => text.replace(/[a-w]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 3));
+
+test("finds nothing wrong with ordinary text", () => {
+  assert.equal(checkText([filled(1, SENTENCE), filled(2, SENTENCE)]), undefined);
+  // A cover without text is normal.
+  assert.equal(checkText([page(1, []), filled(2, SENTENCE), filled(3, SENTENCE)]), undefined);
+});
+
+test("says why a document cannot be read", () => {
+  const scan = checkText([page(1, []), page(2, []), page(3, [item("12", 300, 770)])]);
+  assert.deepEqual([scan?.reason, scan?.blocks], ["no-text", true]);
+  assert.match(scan!.message, /scanned/);
+
+  for (const broken of [shift(SENTENCE), SENTENCE.replace(/[a-z]/g, "\ue041")]) {
+    const problem = checkText([filled(1, broken), filled(2, broken)]);
+    assert.deepEqual([problem?.reason, problem?.blocks], ["garbled", true]);
+  }
+
+  const german = "die Kinder in der Schule haben das Buch nicht gelesen und sie sind mit dem Lehrer auf den Hof gegangen";
+  assert.equal(checkText([filled(1, german), filled(2, german)])?.reason, "not-english");
+});
+
+test("names the pages if only some cannot be read", () => {
+  const problem = checkText([1, 2, 3, 4, 5, 6, 7].map((n) => (n === 3 || n === 4 || n === 7 ? page(n, []) : filled(n, SENTENCE))));
+  assert.deepEqual([problem?.reason, problem?.blocks, problem?.pages], ["no-text", false, [3, 4, 7]]);
+  assert.match(problem!.message, /^Pages 3–4, 7: /);
+});
+
+test("the cleaned document carries the problem", () => {
+  assert.equal(clean([page(1, []), page(2, [])]).problem?.reason, "no-text");
+  assert.equal(clean([filled(1, SENTENCE)]).problem, undefined);
+});
+
+test("skips references with full names, and keeps what stands above their heading", () => {
+  const full = Array.from({ length: 10 }, (_, i) => [
+    "Yossi Adler, Einat Kerman, Yonatan Belkin, and Ofer",
+    `Lavon. 20${10 + i}. Fine-grained analysis of sentence`,
+    `embeddings. In Proceedings of the Conference, pages 1${i}–2${i}.`,
+  ]).flat();
+  const document = clean([
+    page(1, prose("first", 100, 40)),
+    page(2, [item("The authors wish to thank Maria Rossi, John Lee and the families.", LEFT, 100), item("References", LEFT, 130, { font: "bold" }), ...list(145, full), item("A Appendix", LEFT, 490, { font: "bold" }), ...prose("appendix", 505, 12)]),
+  ]);
+  const text = readingText(document);
+  assert.doesNotMatch(text, /Adler|Fine-grained|pages/);
+  assert.match(text, /wish to thank Maria Rossi.*A Appendix.*appendix line 11/s);
+});
+
+test("text at the height of another page's header is still read", () => {
+  // The header stands above the text on odd pages only. On even pages a column starts there.
+  const pages = [1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
+    page(n, n % 2 ? [item("Journal of Tests", LEFT, 60), ...column(`odd${n}`, LEFT, 100, 20)] : column(`even${n}`, LEFT, 60, 20).map((line) => ({ ...line, font: "copy", text: `${line.text} ${"abcdefgh"[n]}` }))),
+  );
+  const text = readingText(clean(pages));
+  assert.doesNotMatch(text, /Journal/);
+  for (const n of [2, 4, 6, 8]) assert.match(text, new RegExp(`even${n} line 0`));
 });

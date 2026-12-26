@@ -1,0 +1,11 @@
+# DRAFT: waiting for review. Change this line to "# REVIEWED" when the text below is right.
+
+The expression of Evasins by diverse tick species suggests that they play important roles in promoting tick blood-feeding and survival. Considering that ticks are vectors for viral and bacterial pathogens in humans and both domestic and wild animals, it will be important to assess the contributions of Evasins to the spread of infectious diseases and to examine their potential as targets for tick control strategies such as vaccination.
+
+Although hundreds of putative Evasins have been identified, only a few have been validated as chemokine binders. It is likely that many of the additional putative Evasins also inhibit chemokine activity. Furthermore, as additional tick genome and transcriptome sequences become available, many more Evasins are likely to be identified and new Evasin classes may even be discovered. Characterization of these proteins will help to establish the spectrum of chemokine selectivity across the Evasin family as well as providing clues about their biological functions and evolution. In particular, it will be interesting to explore whether Evasins have coevolved with host chemokines as ticks have adapted to different hosts.
+
+Structure–function studies have begun to reveal the molecular basis of Evasin–chemokine recognition. However, much more work is needed to identify the features of Evasins contributing to their chemokine-binding affinity and selectivity. The insights obtained from such studies will assist in both the selection of natural Evasins that may target chemokines of interest and the rational or combinatorial engineering of Evasins for desired applications. Considering the effectiveness of Evasins in preclinical models of inflammatory diseases, there is a compelling incentive to further understand and develop this family of anti-inflammatory proteins.
+
+Supplemental Information
+
+Supplemental Information associated with this article can be found online at.

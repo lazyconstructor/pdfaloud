@@ -1,4 +1,5 @@
 import type { Line } from "./lines.ts";
+import { isBodySize, isProse, type Style } from "./style.ts";
 import type { PageContent } from "./types.ts";
 
 /** Share of the page height at the top and bottom where headers and footers can be. */
@@ -8,7 +9,7 @@ const CAPTION = /^(fig(ure)?|table)\b/i;
 const NUMBER = /^[^\p{L}\d]*(\d{1,5}|[ivxl]{1,6})[^\p{L}\d]*$/iu;
 
 /** Labels page numbers, and text that comes back in the margin of several pages. */
-export function labelHeaders(pages: PageContent[], linesByPage: Line[][]): void {
+export function labelHeaders(pages: PageContent[], linesByPage: Line[][], style: Style): void {
   const inMargin = (line: Line, page: PageContent) => line.y < MARGIN * page.height || line.y > (1 - MARGIN) * page.height;
   // "Page 3 of 12" and "Page 4 of 12" count as the same text.
   const key = (line: Line) => line.text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, "");
@@ -30,6 +31,10 @@ export function labelHeaders(pages: PageContent[], linesByPage: Line[][]): void 
   // Section names change from page to page, but stay at the height of the other headers.
   const isUsualHeight = (y: number) => heights.filter((height) => Math.abs(height - y) < 2).length >= Math.max(3, pages.length / 4);
 
+  // A column can start at the height of the header on another page. Go by size and not by
+  // font, because a file can hold several copies of the same font.
+  const isText = (line: Line) => !repeats(line) && isBodySize(line, style) && isProse(line) && line.x1 - line.x0 > 15 * style.size;
+
   // Work inwards from each edge and stop at the first text that is not a header. A repeated
   // heading such as "Learning objectives" below a section title is part of the text.
   for (const page of pages) {
@@ -39,8 +44,9 @@ export function labelHeaders(pages: PageContent[], linesByPage: Line[][]): void 
       while (lines.length > 0) {
         const row = lines.filter((line) => Math.abs(line.y - lines[0]!.y) < 2);
         lines.splice(0, row.length);
+        if (row.every(isText)) break;
         if (!row.some(repeats) && !isUsualHeight(row[0]!.y) && !(row.length === 1 && NUMBER.test(row[0]!.text))) break;
-        for (const line of row) line.label = NUMBER.test(line.text) ? "pageNumber" : "header";
+        for (const line of row) if (!isText(line)) line.label = NUMBER.test(line.text) ? "pageNumber" : "header";
       }
     }
   }

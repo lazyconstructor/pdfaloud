@@ -84,6 +84,11 @@ function continues(a: Line, b: Line): boolean {
   return shift <= 0.6 * size && Math.min(a.size, b.size) < 0.85 * size && gap <= 0.4 * size;
 }
 
+/** One line from several parts that stand next to each other. */
+export function mergeLines(lines: Line[]): Line {
+  return toLine(lines[0]!.page, [...lines].sort((a, b) => a.x0 - b.x0).flatMap((line) => line.runs));
+}
+
 function toLine(page: number, items: PageItem[]): Line {
   const weights = new Map<string, number>();
   for (const item of items) {
