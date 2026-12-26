@@ -4,6 +4,8 @@ How the text cleaner compares with plain PDF.js, and with its own version from m
 
 **The numbers are provisional.** 5 of the 39 reading texts have been reviewed, and none of the 12 for the new documents.
 
+**Changed since:** `full-name-references` moved to the tuning documents in milestone 3. The tables below show where it was when it was scored.
+
 ## In simple language
 
 Each cell shows plain PDF.js → milestone 2 → milestone 2.1. Lower is better.
@@ -88,5 +90,7 @@ The cleaner now says why a document cannot be read aloud, with a message for the
 | `no-text` | Scanned pages |
 | `garbled` | The page looks right, but its letters are stored wrongly |
 | `not-english` | Text in another language |
+
+Only text that would be read aloud counts. Garbled words are found by their font, labelled `garbled` and skipped, so damaged text inside a picture raises no warning.
 
 If only some pages are affected, the message names them. It was tested with a scanned copy, with PDFs whose letter tables were damaged on purpose, and with about 540 real papers. It stopped one of those, which is in German.

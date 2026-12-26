@@ -26,3 +26,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Uses the Chrome that is installed on the runner.
+      - run: npm run test:browser

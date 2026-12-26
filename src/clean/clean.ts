@@ -1,5 +1,6 @@
 import { checkText } from "./check-text.ts";
 import { usesRoundBrackets } from "./citations.ts";
+import { findDamagedFonts, isGarbled } from "./garbled.ts";
 import { labelHeaders } from "./headers.ts";
 import { isCaptionStart, labelRest, labelTables, looksLikeHeading } from "./labels.ts";
 import { buildLines, type Line } from "./lines.ts";
@@ -10,6 +11,7 @@ import { labelReferences } from "./references.ts";
 import { findStyle, isBodySize, isProse, type Style } from "./style.ts";
 import type { CleanDocument, Label, PageContent } from "./types.ts";
 
+const READ = new Set<Label>(["body", "heading", "caption", "equation"]);
 const FLOW = new Set<Label | undefined>([undefined, "heading", "equation", "citation"]);
 
 /** Turns the raw text of a PDF into labelled blocks in reading order. */
@@ -24,13 +26,19 @@ export function clean(pages: PageContent[]): CleanDocument {
   const order = () => byPage.map((lines) => readingOrder(lines.filter((line) => FLOW.has(line.label)), usual));
   labelReferences(order().flat(), style, (line) => looksLikeHeading(line, style));
   for (const part of parts) labelRest(part, style);
+  // After the other labels: damaged words in a picture stay part of the picture.
+  const damaged = findDamagedFonts(pages);
+  for (const line of byPage.flat()) {
+    if ((!line.label || READ.has(line.label)) && isGarbled(line, damaged)) line.label = "garbled";
+  }
   const flows = order();
   const words = collectWords(byPage.flat());
   const groups = groupLines(flows.flat(), style);
   for (const [i, lines] of byPage.entries()) placeFloats(groups, lines, flows[i]!, usual);
   const text = groups.filter((group) => group.label === "body").map((group) => group.lines.map((line) => line.text).join(" "));
   const roundBrackets = usesRoundBrackets(text.join("\n"));
-  return { problem: checkText(pages), blocks: groups.map((group) => toBlock(group.label, group.lines, words, roundBrackets)) };
+  const blocks = groups.map((group) => toBlock(group.label, group.lines, words, roundBrackets));
+  return { problem: checkText(pages, blocks), blocks };
 }
 
 interface Group {

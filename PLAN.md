@@ -29,7 +29,7 @@ PDF file ─> 1. Extract ─> 2. Clean ─> 3. Split ─> 4. Speak ─> 5. Play
 
 WebGPU (the graphics chip) is the main voice engine. On the first laptop tested, a Mac with Apple graphics, it created speech at 7.68× real time. WASM (the processor) is the fallback for browsers without WebGPU. It ran at only 0.33× on the cloud test computer, so it may be too slow for live reading.
 
-- **Speed check:** before the first playback, the app times a short piece of speech on whichever engine it will use. It leaves out the first sentence, which also pays for one-time setup.
+- **Speed check:** before the first playback, the app times the first sentences on whichever engine it will use. A short word before them pays for one-time setup and is not counted.
 - **Clear warning:** if speech is slower than real time, or only just faster, the app says so before playback starts. It explains that there will be pauses, and suggests a browser with WebGPU if that is what is missing. The student can still choose to continue.
 
 The starting limit for the warning is 1.2× real time. Results from more laptops will settle it. The [speed test notes](docs/speed-test.md) have the measurements.
@@ -54,7 +54,7 @@ Skipping citations and footnotes is decided. The other rules are starting points
 
 The cleaner labels citations and footnotes instead of deleting them. Each piece of text keeps its label, and the reading step skips the labels that are switched off. In the first version both are always skipped. This lets us add a "Read footnotes" switch later without changing the cleaner.
 
-The labels are body, heading, caption, citation, footnote, table, header and page number. Three more turned out to be needed: figure (words inside a picture), equation and link. Text the cleaner is unsure about is labelled body, so that it is read and not lost.
+The labels are body, heading, caption, citation, footnote, table, header and page number. Four more turned out to be needed: figure (words inside a picture), equation, link, and garbled (text in a damaged font). Text the cleaner is unsure about is labelled body, so that it is read and not lost.
 
 Scores are measured on the text left after skipping, which is what the listener hears.
 
@@ -94,15 +94,25 @@ No test document loses more text than in milestone 2. Formulas stay a known limi
 
 34 of the 39 reading texts still have to be reviewed by a person: 10 from milestone 1 and 24 added since.
 
-### 3. Build the player
+### 3. Build the player (built, not yet tested on real laptops)
 
 Open a PDF, play, pause, change speed, highlight sentences and remember the place. Includes the speed check, the slow-laptop warning, and the message for PDFs that cannot be read.
 
 **Done when** a student can listen to a full chapter without gaps on an ordinary laptop.
 
+**Where it stands:** everything is built and tested in Chromium. Nobody has listened to a full chapter on a laptop yet, so the goal is not confirmed.
+
+How it works:
+
+- The app is one HTML file. It holds everything except the voice, which is downloaded the first time the student presses play.
+- Speech is prepared one sentence at a time, up to a minute ahead at the chosen speed.
+- Speed changes happen during playback, so they are instant and keep the pitch.
+- The speed check uses the first sentences of the document itself. If the laptop is too slow, the warning comes before any sound.
+- The place in each PDF is stored in the browser as a sentence number and a page number, under an ID that is part of the PDF. No file names and no text are stored.
+
 ### 4. Release v0.1
 
-Public demo, accessibility check, checks in several browsers, and instructions for reporting PDFs that read badly.
+Public demo, a full chapter on ordinary laptops, accessibility check, checks in several browsers, and instructions for reporting PDFs that read badly.
 
 ## Out of scope for the first version
 

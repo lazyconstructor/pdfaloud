@@ -1,4 +1,5 @@
-import { loader, wasm } from "virtual:onnx-runtime";
+import runtime from "virtual:onnx-runtime";
+import { unpack } from "../src/unpack.ts";
 import type { Device, StartMessage, WorkerMessage } from "./messages.ts";
 import { SENTENCES } from "./sentences.ts";
 import SpeechWorker from "./worker.ts?worker&inline";
@@ -15,11 +16,6 @@ const buttons: Record<Device, HTMLButtonElement> = {
   webgpu: find<HTMLButtonElement>("run-webgpu"),
   wasm: find<HTMLButtonElement>("run-wasm"),
 };
-
-async function unpack(base64: string): Promise<ArrayBuffer> {
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-}
 
 const times = (value: number) => `${value.toFixed(2)}×`;
 const seconds = (value: number) => `${value.toFixed(2)} s`;
@@ -132,7 +128,7 @@ async function run(device: Device) {
     }
   };
 
-  const start: StartMessage = { device, sentences: SENTENCES, loader: await unpack(loader), wasm: await unpack(wasm) };
+  const start: StartMessage = { device, sentences: SENTENCES, loader: await unpack(runtime.loader), wasm: await unpack(runtime.wasm) };
   worker.postMessage(start, [start.loader, start.wasm]);
 }
 

@@ -2,7 +2,7 @@
 
 Listen to any PDF, read the way a person would. Free, private and runs in your browser.
 
-> **Status: early development.** There is no working app yet. The text cleaner works on many papers, and the player comes next.
+> **Status: early development.** The player works, but has not been tested on many devices yet, and there is no public release.
 
 ## Why
 
@@ -41,6 +41,21 @@ pdfaloud is designed to run entirely in your browser. Your PDF should never leav
 3. Build the player
 4. Release v0.1 with a public demo
 
+## Using it
+
+The app is one HTML file that opens with a double-click, without installing anything. Use a current version of Chrome or Edge. There is no download page yet, so for now you have to [build it](#development).
+
+1. Open a PDF with the button, or drop it on the page.
+2. Press play. The first time, the app downloads the voice: about 326 MB for computers with a suitable graphics chip, or 93 MB for others.
+3. Select any sentence to start reading there.
+
+| Key | What it does |
+| --- | --- |
+| Space | Play or pause |
+| Left, right | Previous or next sentence |
+| + − | Faster or slower |
+| O | Open a PDF |
+
 ## Development
 
 You need Node 22.18 or later.
@@ -49,9 +64,11 @@ You need Node 22.18 or later.
 | --- | --- |
 | `npm install` | Install the packages |
 | `npm run typecheck` | Check the types |
-| `npm test` | Test the cleaner and the scoring script |
+| `npm test` | Test the cleaner, the player and the scoring script |
+| `npm run test:browser` | Test the app in Chrome, with tones instead of the voice |
+| `npm run dev` | Start the app for development |
 | `npm run score` | Compare the cleaner with plain PDF.js on the test documents |
-| `npm run build` | Build the [voice speed test](docs/speed-test.md) as a single HTML file |
+| `npm run build` | Build the app as one HTML file, `dist/app/index.html`, and the [voice speed test](docs/speed-test.md) |
 
 See [PLAN.md](PLAN.md) for the plan, [the cleaner scores](docs/cleaner-scores.md) and [the test documents](tests/fixtures/README.md).
 
