@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vite-plugin-singlefile": "^2.3.4"
@@ -24,6 +25,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "score": "node scripts/score-documents.ts"
+    "score": "node scripts/score-documents.ts",
+    "test:browser": "vite build --mode fake-voice && node --test --test-concurrency=1 tests/browser/app.test.ts"
   }
 }

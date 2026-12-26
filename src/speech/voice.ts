@@ -83,9 +83,12 @@ export class Voice {
 
 async function hasWebGpu(): Promise<boolean> {
   // Not in the standard types yet, so describe only what is used.
-  const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+  type Adapter = { isFallbackAdapter?: boolean; info?: { isFallbackAdapter?: boolean } };
+  const gpu = (navigator as { gpu?: { requestAdapter(): Promise<Adapter | null> } }).gpu;
   try {
-    return Boolean(await gpu?.requestAdapter());
+    const adapter = await gpu?.requestAdapter();
+    // A "fallback" is the processor pretending to be a graphics chip, which is far slower than WASM.
+    return Boolean(adapter && !adapter.isFallbackAdapter && !adapter.info?.isFallbackAdapter);
   } catch {
     return false;
   }
