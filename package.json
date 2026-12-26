@@ -20,7 +20,7 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --mode speed-test",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",

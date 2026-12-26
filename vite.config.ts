@@ -1,52 +1,23 @@
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { gzipSync } from "node:zlib";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import { dropDuplicateRuntime, embedPdfFiles, embedRuntime } from "./build-tools/plugins.ts";
 
-const runtimeDir = resolve(import.meta.dirname, "node_modules/@huggingface/transformers/dist");
-
-/**
- * Puts the ONNX runtime inside the page. Without this, transformers.js loads it
- * from a CDN, which would add another company to every visit.
- */
-function embedRuntime(): Plugin {
-  const id = "virtual:onnx-runtime";
+/** Builds the app, or with "--mode speed-test" the voice speed test. Each becomes one HTML file. */
+export default defineConfig(({ mode }) => {
+  const isSpeedTest = mode === "speed-test";
+  // "--mode fake-voice" swaps the voice for short beeps, so that browser tests are fast.
+  const isFake = mode === "fake-voice";
   return {
-    name: "embed-onnx-runtime",
-    resolveId: (source) => (source === id ? `\0${id}` : undefined),
-    load(source) {
-      if (source !== `\0${id}`) return;
-      const pack = (file: string) =>
-        JSON.stringify(gzipSync(readFileSync(resolve(runtimeDir, file)), { level: 9 }).toString("base64"));
-      return `export const loader = ${pack("ort-wasm-simd-threaded.jsep.mjs")};
-export const wasm = ${pack("ort-wasm-simd-threaded.jsep.wasm")};`;
+    root: isSpeedTest ? "speed-test" : "app",
+    plugins: [embedRuntime(), embedPdfFiles(), viteSingleFile()],
+    resolve: { alias: isFake ? [{ find: /.*\/voice-worker\.ts(\?.*)?$/, replacement: `${resolve(import.meta.dirname, "tests/browser/fake-voice-worker.ts")}$1` }] : [] },
+    // Double-clicked files cannot start module workers.
+    worker: { format: "iife", plugins: () => [dropDuplicateRuntime()] },
+    build: {
+      outDir: `../dist/${isSpeedTest ? "speed-test" : isFake ? "fake-voice" : "app"}`,
+      emptyOutDir: true,
+      chunkSizeWarningLimit: 20_000,
     },
   };
-}
-
-/**
- * The ONNX library also refers to its own copy of the runtime. The page always
- * passes in the embedded one, so drop those references or the file triples in size.
- */
-function dropDuplicateRuntime(): Plugin {
-  return {
-    name: "drop-duplicate-onnx-runtime",
-    enforce: "pre",
-    transform(code, id) {
-      if (!id.includes("onnxruntime-web")) return;
-      return code.replaceAll(/new URL\("ort-wasm[^"]*",\s*import\.meta\.url\)/g, '({ href: "" })');
-    },
-  };
-}
-
-export default defineConfig({
-  root: "speed-test",
-  plugins: [embedRuntime(), viteSingleFile()],
-  worker: { format: "iife", plugins: () => [dropDuplicateRuntime()] },
-  build: {
-    outDir: "../dist/speed-test",
-    emptyOutDir: true,
-    chunkSizeWarningLimit: 20_000,
-  },
 });

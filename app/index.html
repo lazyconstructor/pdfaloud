@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>pdfaloud</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5c4d'/%3E%3Cpath d='M9 13v6m5-10v14m5-11v8m5-5v2' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>pdfaloud</h1>
+      <p id="name"></p>
+      <button id="open" type="button">Open PDF</button>
+      <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+    </header>
+
+    <div id="notice" hidden>
+      <p id="notice-text"></p>
+      <div id="notice-actions"></div>
+    </div>
+
+    <main>
+      <section id="start" aria-labelledby="start-title">
+        <h2 id="start-title">Listen to your PDF</h2>
+        <p>Textbooks and papers, read the way a person would: without page numbers, footnotes or references.</p>
+        <button id="open-start" type="button" class="primary">Open a PDF</button>
+        <p class="quiet">Or drop one anywhere on this page. It stays on this device.</p>
+      </section>
+      <div id="pages" tabindex="0" role="region" aria-label="Pages of the PDF. Select a sentence to start reading there." hidden></div>
+      <button id="follow" type="button" hidden>Back to the sentence</button>
+    </main>
+
+    <footer id="controls" hidden>
+      <div id="loading" hidden>
+        <progress id="progress" max="1" value="0" aria-labelledby="status"></progress>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="row">
+        <div class="buttons">
+          <button id="back" type="button" aria-label="Previous sentence" title="Previous sentence (left arrow)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6z" /></svg>
+          </button>
+          <button id="play" type="button" class="primary" aria-label="Play" title="Play or pause (space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5l12 7-12 7z" /><path class="pause" d="M8 5v14M16 5v14" /></svg>
+          </button>
+          <button id="forward" type="button" aria-label="Next sentence" title="Next sentence (right arrow)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l9 6-9 6z" /></svg>
+          </button>
+        </div>
+        <label>Speed
+          <select id="speed">
+            <option value="0.75">0.75×</option>
+            <option value="1">1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option>
+            <option value="2">2×</option>
+            <option value="2.5">2.5×</option>
+          </select>
+        </label>
+        <label>Page
+          <input id="page" type="number" min="1" inputmode="numeric" />
+          <span id="page-count"></span>
+        </label>
+        <details id="help">
+          <summary>Keys</summary>
+          <dl>
+            <div><dt>Space</dt><dd>Play or pause</dd></div>
+            <div><dt>← →</dt><dd>Previous or next sentence</dd></div>
+            <div><dt>+ −</dt><dd>Faster or slower</dd></div>
+            <div><dt>O</dt><dd>Open a PDF</dd></div>
+          </dl>
+        </details>
+      </div>
+    </footer>
+
+    <div id="drop" hidden><p>Drop the PDF to open it</p></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

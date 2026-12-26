@@ -2,9 +2,10 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { PageContent } from "../clean/types.ts";
 
 /** Reads the text of every page with its position, size and font. Works in the browser and in Node. */
-export async function readPages(pdf: PDFDocumentProxy): Promise<PageContent[]> {
+export async function readPages(pdf: PDFDocumentProxy, onPage?: (number: number) => void): Promise<PageContent[]> {
   const pages: PageContent[] = [];
   for (let number = 1; number <= pdf.numPages; number++) {
+    onPage?.(number);
     const page = await pdf.getPage(number);
     const [left = 0, bottom = 0, right = 0, top = 0] = page.view;
     const content = await page.getTextContent();
