@@ -54,7 +54,7 @@ Skipping citations and footnotes is decided. The other rules are starting points
 
 The cleaner labels citations and footnotes instead of deleting them. Each piece of text keeps its label, and the reading step skips the labels that are switched off. In the first version both are always skipped. This lets us add a "Read footnotes" switch later without changing the cleaner.
 
-The labels are body, heading, caption, citation, footnote, table, header and page number. Three more turned out to be needed: figure (words inside a picture), equation and link. Text the cleaner is unsure about is labelled body, so that it is read and not lost.
+The labels are body, heading, caption, citation, footnote, table, header and page number. Four more turned out to be needed: figure (words inside a picture), equation, link, and garbled (text in a damaged font). Text the cleaner is unsure about is labelled body, so that it is read and not lost.
 
 Scores are measured on the text left after skipping, which is what the listener hears.
 

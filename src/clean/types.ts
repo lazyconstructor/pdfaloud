@@ -12,7 +12,9 @@ export type Label =
   | "equation"
   | "link"
   | "header"
-  | "pageNumber";
+  | "pageNumber"
+  /** Text in a damaged font. It looks right on the page, but its letters are stored wrongly. */
+  | "garbled";
 
 /** One stretch of text as PDF.js returns it. Distances are in points from the top left of the page. */
 export interface PageItem {

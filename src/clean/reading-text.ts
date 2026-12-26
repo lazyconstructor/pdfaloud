@@ -1,7 +1,7 @@
 import type { Block, CleanDocument, Label } from "./types.ts";
 
 /** What the first version leaves out. A "Read footnotes" switch would take "footnote" off this list. */
-export const SKIPPED: ReadonlySet<Label> = new Set(["citation", "footnote", "table", "figure", "equation", "link", "header", "pageNumber"]);
+export const SKIPPED: ReadonlySet<Label> = new Set(["citation", "footnote", "table", "figure", "equation", "link", "header", "pageNumber", "garbled"]);
 
 export interface ReadingOptions {
   /** Only the text on this page. */

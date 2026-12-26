@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findSpans, usesRoundBrackets } from "../src/clean/citations.ts";
-import { checkText } from "../src/clean/check-text.ts";
 import { clean } from "../src/clean/clean.ts";
 import { readingOrder } from "../src/clean/order.ts";
 import { keepsHyphen } from "../src/clean/paragraphs.ts";
@@ -222,32 +221,34 @@ test("brackets with sources and other words keep the other words", () => {
   assert.equal(skip("as shown (Lee, 2010; see Table 3) here"), "as shown (; see Table 3) here");
 });
 
-const SENTENCE = "the students of this school have already finished reading several chapters of the history books and they were happy with the results";
+const problemOf = (pages: PageContent[]) => clean(pages).problem;
+const SENTENCE = "the students of this school have already finished reading several chapters of the history books about different countries and they were happy with the results";
 const filled = (number: number, text: string) => page(number, Array.from({ length: 12 }, (_, i) => item(text, LEFT, 100 + 12 * i)));
-const shift = (text: string) => text.replace(/[a-w]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 3));
+/** The damage found in real files: every code is 29 too low, so "Thought" is stored as "7KRXJKW". */
+const shift = (text: string) => text.replace(/[ -z]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 29));
 
 test("finds nothing wrong with ordinary text", () => {
-  assert.equal(checkText([filled(1, SENTENCE), filled(2, SENTENCE)]), undefined);
+  assert.equal(problemOf([filled(1, SENTENCE), filled(2, SENTENCE)]), undefined);
   // A cover without text is normal.
-  assert.equal(checkText([page(1, []), filled(2, SENTENCE), filled(3, SENTENCE)]), undefined);
+  assert.equal(problemOf([page(1, []), filled(2, SENTENCE), filled(3, SENTENCE)]), undefined);
 });
 
 test("says why a document cannot be read", () => {
-  const scan = checkText([page(1, []), page(2, []), page(3, [item("12", 300, 770)])]);
+  const scan = problemOf([page(1, []), page(2, []), page(3, [item("12", 300, 770)])]);
   assert.deepEqual([scan?.reason, scan?.blocks], ["no-text", true]);
   assert.match(scan!.message, /scanned/);
 
   for (const broken of [shift(SENTENCE), SENTENCE.replace(/[a-z]/g, "\ue041")]) {
-    const problem = checkText([filled(1, broken), filled(2, broken)]);
+    const problem = problemOf([filled(1, broken), filled(2, broken)]);
     assert.deepEqual([problem?.reason, problem?.blocks], ["garbled", true]);
   }
 
   const german = "die Kinder in der Schule haben das Buch nicht gelesen und sie sind mit dem Lehrer auf den Hof gegangen";
-  assert.equal(checkText([filled(1, german), filled(2, german)])?.reason, "not-english");
+  assert.equal(problemOf([filled(1, german), filled(2, german)])?.reason, "not-english");
 });
 
 test("names the pages if only some cannot be read", () => {
-  const problem = checkText([1, 2, 3, 4, 5, 6, 7].map((n) => (n === 3 || n === 4 || n === 7 ? page(n, []) : filled(n, SENTENCE))));
+  const problem = problemOf([1, 2, 3, 4, 5, 6, 7].map((n) => (n === 3 || n === 4 || n === 7 ? page(n, []) : filled(n, SENTENCE))));
   assert.deepEqual([problem?.reason, problem?.blocks, problem?.pages], ["no-text", false, [3, 4, 7]]);
   assert.match(problem!.message, /^Pages 3–4, 7: /);
 });
@@ -280,4 +281,21 @@ test("text at the height of another page's header is still read", () => {
   const text = readingText(clean(pages));
   assert.doesNotMatch(text, /Journal/);
   for (const n of [2, 4, 6, 8]) assert.match(text, new RegExp(`even${n} line 0`));
+});
+
+test("damaged words in a skipped picture do not raise a warning", () => {
+  const damaged = Array.from({ length: 12 }, (_, i) => item(shift(SENTENCE), LEFT, 300 + 8 * i, { size: 6, font: "damaged" }));
+  const pages = [filled(1, SENTENCE), page(2, [...column("text", LEFT, 80, 15), ...damaged, item("Figure 1: A picture with words in it", LEFT, 410, { size: 8, font: "small" }), ...column("more", LEFT, 440, 15)])];
+  const document = clean(pages);
+  assert.equal(document.problem, undefined);
+  assert.doesNotMatch(readingText(document), /VFKRRO/);
+});
+
+test("a damaged piece between good text is labelled and skipped, not deleted", () => {
+  const damaged = Array.from({ length: 8 }, (_, i) => item(shift(SENTENCE), LEFT, 300 + 12 * i, { font: "damaged" }));
+  const document = clean([page(1, [...column("before", LEFT, 80, 17), ...damaged, ...column("after", LEFT, 420, 20)])]);
+  assert.equal(document.problem, undefined);
+  assert.match(labelled(document, "garbled").join(" "), /VFKRRO/);
+  assert.match(readingText(document), /before line 16.*after line 0/s);
+  assert.doesNotMatch(readingText(document), /VFKRRO/);
 });
